@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell } from 'recharts';
 import { api } from '../../lib/api';
 import { Card } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/PageHeader';
@@ -59,12 +60,22 @@ export function ActivitiesPage() {
 
   const tone = (s: string) => s === 'REALIZED' ? 'green' : s === 'NOT_REALIZED' ? 'red' : 'amber';
   const label = (s: string) => s === 'REALIZED' ? 'REALIZADA' : s === 'NOT_REALIZED' ? 'NÃO REALIZADA' : 'PENDENTE';
+  const chartData = [
+    { name: 'Pendentes', value: items.filter(a => a.executionStatus === 'PENDING').length, fill: '#d97706' },
+    { name: 'Realizadas', value: items.filter(a => a.executionStatus === 'REALIZED').length, fill: '#1f5c4d' },
+    { name: 'Não realizadas', value: items.filter(a => a.executionStatus === 'NOT_REALIZED').length, fill: '#dc2626' },
+  ];
 
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader title="Actividades" subtitle="Registo e acompanhamento das actividades das comissões. Novas actividades iniciam como PENDENTE." actions={<Button onClick={()=>setShowForm(v=>!v)}>{showForm?'Fechar':'Nova actividade'}</Button>} />
-      {notice && <div className="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">{notice}</div>}
-      {error && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{String(error)}</div>}
+      {notice && <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">{notice}</div>}
+      {error && <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{String(error)}</div>}
+      <Card className="p-5">
+        <h2 className="text-base font-semibold text-slate-900 mb-1">Resumo de execução</h2>
+        <p className="text-sm text-slate-500 mb-4">Distribuição das actividades por estado</p>
+        <div className="h-56"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData}><CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" /><XAxis dataKey="name" tick={{fontSize:12}} /><YAxis allowDecimals={false} tick={{fontSize:12}} /><Tooltip /><Bar dataKey="value" name="Actividades" radius={[6,6,0,0]}>{chartData.map((d,i)=><Cell key={i} fill={d.fill} />)}</Bar></BarChart></ResponsiveContainer></div>
+      </Card>
 
       {showForm && <Card className="mb-6 p-5"><form onSubmit={create} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <select className="rounded-md border border-slate-300 px-3 py-2 text-sm" value={form.committeeId} onChange={e=>setForm({...form,committeeId:e.target.value})} required><option value="">Comissão *</option>{committees.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>

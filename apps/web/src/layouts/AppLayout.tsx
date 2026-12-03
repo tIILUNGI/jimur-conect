@@ -1,14 +1,14 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import {
   LayoutDashboard, Users, Building2, CalendarDays, FileText, Wallet, Package,
-  BarChart3, Bell, Settings, LogOut, Menu, X, Shield, ClipboardList,
+  BarChart3, Bell, Settings, LogOut, Menu, X, Shield, ClipboardList, Search,
 } from 'lucide-react';
 import { useAuth } from '../features/authentication/AuthContext';
 import { cn } from '../lib/cn';
 
 const nav = [
-  { to: '/', label: 'Painel', icon: LayoutDashboard, end: true },
+  { to: '/', label: 'Painel Executivo', icon: LayoutDashboard, end: true },
   { to: '/membros', label: 'Membros', icon: Users },
   { to: '/organizacao', label: 'Organização', icon: Building2 },
   { to: '/actividades', label: 'Actividades', icon: ClipboardList },
@@ -25,7 +25,6 @@ const nav = [
 export function AppLayout() {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
-
   const items = nav.filter((i) => !i.permission || user?.permissions.includes(i.permission));
 
   const Nav = ({ mobile = false }: { mobile?: boolean }) => (
@@ -40,8 +39,10 @@ export function AppLayout() {
             onClick={() => mobile && setOpen(false)}
             className={({ isActive }) =>
               cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition',
-                isActive ? 'bg-[var(--primary)] text-white' : 'text-slate-700 hover:bg-slate-100',
+                'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all',
+                isActive
+                  ? 'bg-emerald-500/15 text-white ring-1 ring-inset ring-emerald-400/20'
+                  : 'text-slate-300 hover:bg-white/5 hover:text-white',
               )
             }
           >
@@ -53,39 +54,44 @@ export function AppLayout() {
     </nav>
   );
 
+  const initials = user?.fullName?.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || 'JC';
+
   return (
-    <div className="min-h-screen bg-[var(--bg)] lg:grid lg:grid-cols-[280px_1fr]">
-      {/* Desktop sidebar */}
-      <aside className="hidden border-r border-[var(--border)] bg-white lg:flex lg:flex-col">
-        <div className="border-b border-[var(--border)] px-6 py-5">
+    <div className="min-h-screen bg-[#f3f6f4] lg:grid lg:grid-cols-[280px_1fr]">
+      <aside className="hidden border-r border-slate-800 bg-[#0f1f1a] lg:flex lg:flex-col">
+        <div className="border-b border-white/10 px-6 py-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--primary)] text-sm font-bold text-white">JC</div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500 text-sm font-bold text-white shadow-lg shadow-emerald-900/30">JC</div>
             <div>
-              <div className="text-sm font-semibold text-slate-900">JIMUR CONECT</div>
-              <div className="text-xs text-slate-500">Gestão organizacional</div>
+              <div className="text-sm font-semibold tracking-wide text-white">JIMUR CONECT</div>
+              <div className="text-[11px] uppercase tracking-[0.18em] text-emerald-300/70">Intranet Corporativa</div>
             </div>
           </div>
         </div>
         <div className="flex-1 overflow-y-auto"><Nav /></div>
-        <div className="border-t border-[var(--border)] p-4">
-          <div className="rounded-lg bg-slate-50 p-3">
-            <div className="text-sm font-medium text-slate-900 truncate">{user?.fullName}</div>
-            <div className="text-xs text-slate-500 truncate">{user?.roles.map((r) => r.name).join(', ')}</div>
-            <button onClick={() => void logout()} className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-slate-900">
+        <div className="border-t border-white/10 p-4">
+          <div className="rounded-xl bg-white/5 p-3 ring-1 ring-inset ring-white/10">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/20 text-xs font-semibold text-emerald-200">{initials}</div>
+              <div className="min-w-0">
+                <div className="truncate text-sm font-medium text-white">{user?.fullName}</div>
+                <div className="truncate text-xs text-slate-400">{user?.roles.map((r) => r.name).join(', ')}</div>
+              </div>
+            </div>
+            <button onClick={() => void logout()} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white">
               <LogOut size={14} /> Terminar sessão
             </button>
           </div>
         </div>
       </aside>
 
-      {/* Mobile drawer */}
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-slate-900/40" onClick={() => setOpen(false)} />
-          <aside className="absolute left-0 top-0 h-full w-[280px] bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-4">
-              <div className="font-semibold text-slate-900">JIMUR CONECT</div>
-              <button onClick={() => setOpen(false)} className="rounded-md p-2 hover:bg-slate-100"><X size={18} /></button>
+          <div className="absolute inset-0 bg-slate-900/50" onClick={() => setOpen(false)} />
+          <aside className="absolute left-0 top-0 h-full w-[290px] bg-[#0f1f1a] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
+              <div className="font-semibold text-white">JIMUR CONECT</div>
+              <button onClick={() => setOpen(false)} className="rounded-md p-2 text-slate-300 hover:bg-white/10"><X size={18} /></button>
             </div>
             <Nav mobile />
           </aside>
@@ -93,22 +99,23 @@ export function AppLayout() {
       )}
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border)] bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur sm:px-6">
           <div className="flex items-center gap-3">
-            <button onClick={() => setOpen(true)} className="rounded-md p-2 hover:bg-slate-100 lg:hidden"><Menu size={20} /></button>
-            <div className="hidden sm:block">
-              <div className="text-sm font-medium text-slate-900">Juventude Metodista Unida de Redentor</div>
-              <div className="text-xs text-slate-500">Plataforma interna de gestão</div>
+            <button onClick={() => setOpen(true)} className="rounded-lg p-2 hover:bg-slate-100 lg:hidden"><Menu size={20} /></button>
+            <div>
+              <div className="text-sm font-semibold text-slate-900">Juventude Metodista Unida de Redentor</div>
+              <div className="text-xs text-slate-500">Sistema de gestão institucional · Intranet</div>
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-400 md:flex">
+              <Search size={15} /><span>Pesquisa rápida</span>
+            </div>
             <div className="hidden text-right sm:block">
               <div className="text-sm font-medium text-slate-900">{user?.fullName}</div>
-              <div className="text-xs text-slate-500">{user?.email}</div>
+              <div className="text-xs text-slate-500">{user?.roles.map((r) => r.name).join(', ')}</div>
             </div>
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--primary)] text-xs font-semibold text-white">
-              {user?.fullName?.split(' ').slice(0, 2).map((p) => p[0]).join('').toUpperCase()}
-            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1f5c4d] text-xs font-semibold text-white">{initials}</div>
           </div>
         </header>
         <main className="p-4 sm:p-6 lg:p-8">
