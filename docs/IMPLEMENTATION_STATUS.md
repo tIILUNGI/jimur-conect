@@ -4,39 +4,51 @@
 
 ## Fase actual
 
-- **Fase 1 — Fundação** (em curso)
-- **Tarefa 1.1 concluída**: Importação controlada do starter e consolidação da fundação técnica.
-- **Próxima tarefa**: 1.2 — Modelo de identidade/acesso (User, Role, Permission, AuditLog), autenticação segura, RBAC backend, seed de bootstrap institucional.
+- **Fase 1 — Fundação + Identidade/Acesso** (em curso, núcleo funcional entregue)
+- Concluído: Tarefa 1.1 (fundação) e Tarefa 1.2 (base auth/RBAC/admin/auditoria).
+- Em falta na Fase 1: endurecimento (rate limiting, CSRF conforme estratégia, testes integração/e2e auth, Swagger completo, UX de alteração obrigatória de palavra-passe no primeiro acesso, gestão de perfis/permissões UI avançada, limpeza de placeholders).
 
 ## Funcionalidades concluídas
 
-- [x] Repositório criado em `C:\Users\us\Documents\Default Project\jimur-conect` (Git inicializado).
-- [x] Monorepo pnpm (`apps/web`, `apps/api`, `packages/shared`).
-- [x] Docker Compose PostgreSQL 16 local (porta host configurável; default 5433 no `.env.example` por conflito local com 5432).
-- [x] Prisma configurado na raiz (`prisma/schema.prisma`) + `db push` técnico validado.
-- [x] API NestJS com prefixo `/api/v1`, `ValidationPipe` global, CORS por env, `GET /api/v1/health`.
-- [x] Web React + Vite + TypeScript + Tailwind com placeholder institucional PT (sem dados fictícios/funcionalidades simuladas).
-- [x] Scripts raiz: `dev`, `build`, `lint`, `typecheck`, `test`, `format`, `db:*`, `prisma:*`.
-- [x] Smoke checks: typecheck/lint/test/build OK; health API respondido.
+- [x] Monorepo pnpm, Docker Postgres, Prisma, scripts, lint/typecheck/test/build.
+- [x] Schema Prisma: `User`, `Role`, `Permission`, `UserRole`, `RolePermission`, `Session`, `PasswordResetToken`, `AuditLog`.
+- [x] Seed controlado por env: cria roles `DIRECTOR` e `SECRETARIO_EXECUTIVO` (Admins Gerais) e permissões base; bootstrap opcional de contas via `ADMIN_BOOTSTRAP_*`.
+- [x] Auth backend: login, logout, refresh (rotação), me, recuperação por token de uso único, confirmação, alteração de palavra-passe.
+- [x] Palavras-passe com Argon2id; nunca expostas.
+- [x] RBAC backend: `JwtAuthGuard` + `PermissionsGuard`, negação por omissão, `@Public`, `@RequirePermissions`.
+- [x] Gestão de utilizadores (API): listar, criar, editar, suspender, reactivar, iniciar reposição — restrita a `users.manage`.
+- [x] Auditoria persistente para eventos auth/admin principais.
+- [x] Swagger em `/api/docs`.
+- [x] Frontend: login, recuperação de palavra-passe, layout autenticado, painel base, gestão de utilizadores (Admins Gerais).
+- [x] Verificação: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` passam.
 
-## Funcionalidades incompletas (Fase 1)
+## Funcionalidades incompletas
 
-- [ ] Autenticação (login, sessão, logout, refresh/rotação conforme desenho).
-- [ ] Recuperação segura de palavra-passe (token uso único, expiração, invalidação).
-- [ ] Modelo User/Role/Permission/UserRole/RolePermission/AuditLog/PasswordResetToken.
-- [ ] RBAC no backend (guards/policies, negação por omissão).
-- [ ] Gestão de utilizadores apenas por Director e Secretário Executivo.
-- [ ] Auditoria inicial persistente.
-- [ ] Testes de integração/auth e testes de permissões.
-- [ ] Swagger/OpenAPI.
+### Fase 1 (restante)
+- [ ] Fluxo UI dedicado para alteração obrigatória de palavra-passe no primeiro acesso (backend já suporta `mustChangePassword`).
+- [ ] Rate limiting / protecção brute force no login.
+- [ ] Política CSRF/cookies endurecida para produção (Secure/SameSite configurável, CSRF token se necessário).
+- [ ] Testes de integração API para auth/RBAC/recuperação/auditoria.
+- [ ] Testes e2e Playwright para login e gestão de utilizadores.
+- [ ] UI de auditoria e gestão de perfis/permissões mais completa.
+- [ ] Melhorar mensagens/UX mobile e acessibilidade.
 
-## Problemas conhecidos / notas técnicas
+### Fases seguintes
+- [ ] Fase 2: Organização, membros, cargos, comissões, mandatos.
+- [ ] Fase 3: Secretariado Executivo (reuniões, actas, correspondência, arquivo).
+- [ ] Fase 4: Actividades (PENDENTE/REALIZADA/NÃO REALIZADA, justificações, evidências, histórico, relatórios).
+- [ ] Fase 5: Tesouraria e património.
+- [ ] Fase 6: M.E.O. (após validação Manual DDJL 2022) e relatórios.
+- [ ] Fase 7: Qualidade, segurança, backups, deploy.
 
-- `pnpm` não estava instalado; foi instalado `pnpm@10.0.0` globalmente.
-- Porta 5432 local já ocupada por instância PostgreSQL existente no host; fundação usa `POSTGRES_PORT=5433` por defeito.
-- `packages/shared` tem lint/test placeholder na 1.1 (sem código funcional relevante).
-- Avisos de dependências deprecated em subdependências (não bloqueantes na 1.1).
-- Prisma Client gerado; modelos de negócio ainda não existem.
+## Problemas conhecidos / notas
+
+- Porta 5432 ocupada por Postgres local no host; dev usa `POSTGRES_PORT=5433`.
+- `.env` local contém credenciais de bootstrap **apenas para desenvolvimento** (gitignored). Alterar antes de qualquer ambiente real.
+- Recuperação de palavra-passe em dev regista token no console do servidor (não fazer em produção); resposta API é neutra.
+- `packages/shared` lint/test ainda placeholders.
+- Permissões ainda mínimas (`users.manage`, `users.view`, `audit.view`); expandir por módulo nas fases seguintes.
+- Criação de novos Administradores Gerais está tecnicamente possível via atribuição de role, mas **deve ser restringida por validação institucional** (pendência Adenda/Caderno secção 17).
 
 ## Decisões pendentes (institucionais)
 
@@ -49,21 +61,19 @@
 - Infraestrutura cloud/região/backups/custos.
 - Regras para alteração de titulares/criação de novos Administradores Gerais.
 
-## Próximas tarefas
-
-1. **Tarefa 1.2**: esquema Prisma identidade/acesso/auditoria; migração; seed controlado (bootstrap institucional seguro); hashing Argon2id; autenticação e sessões; RBAC guards; auditoria persistente.
-2. **Tarefa 1.3**: UI de login, recuperação segura de palavra-passe, gestão de utilizadores (Director/Secretário Executivo), testes integração/e2e críticos.
-
 ## Comandos úteis
 
 ```bash
 pnpm install
-copy .env.example .env   # ajustar segredos locais
+copy .env.example .env
 pnpm db:up
-pnpm prisma:push         # fundação técnica; migrar para migrate nas tarefas seguintes
-pnpm dev
+pnpm prisma:push
+pnpm prisma:seed
+pnpm dev          # api + web
 pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
 ```
+
+Credenciais dev seed (apenas local, alterar): `director@jimur.local` / `Director@2026!Temp`, `secretario@jimur.local` / `Secretario@2026!Temp` (ambos com `mustChangePassword=true`).

@@ -1,11 +1,16 @@
 import 'reflect-metadata';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
 import { AppModule } from './modules/app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  app.use(helmet());
+  app.use(cookieParser());
   app.setGlobalPrefix('api/v1');
   app.enableCors({
     origin: process.env.WEB_ORIGIN ?? 'http://localhost:5173',
@@ -19,8 +24,20 @@ async function bootstrap() {
     }),
   );
 
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('JIMUR CONECT API')
+    .setDescription('API privada do JIMUR CONECT')
+    .setVersion('0.1.0')
+    .addBearerAuth()
+    .addCookieAuth('access_token')
+    .build();
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('api/docs', app, document);
+
   const port = Number(process.env.API_PORT ?? 3000);
   await app.listen(port);
+  // eslint-disable-next-line no-console
+  console.log(`API a correr em http://localhost:${port}/api/v1`);
 }
 
 bootstrap();

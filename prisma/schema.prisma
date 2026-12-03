@@ -7,8 +7,146 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-/// Fundação técnica - Tarefa 1.1
-/// Modelos de negócio (User, Role, Permission, AuditLog, etc.) serão adicionados na Tarefa 1.2.
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  PENDING_PASSWORD_CHANGE
+}
+
+enum AuditOutcome {
+  SUCCESS
+  FAILURE
+}
+
+model User {
+  id                 String     @id @default(cuid())
+  fullName           String
+  email              String     @unique
+  username           String?    @unique
+  phone              String?
+  passwordHash       String
+  status             UserStatus @default(PENDING_PASSWORD_CHANGE)
+  mustChangePassword Boolean    @default(true)
+  lastLoginAt        DateTime?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  roles              UserRole[]
+  passwordResetTokens PasswordResetToken[] @relation("PasswordResetTarget")
+  passwordResetsRequested PasswordResetToken[] @relation("PasswordResetRequester")
+  sessions           Session[]
+  auditLogs          AuditLog[] @relation("AuditActor")
+  auditTargets       AuditLog[] @relation("AuditTargetUser")
+
+  @@index([status])
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  code        String           @unique
+  name        String
+  description String?
+  isSystem    Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  users       UserRole[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  code        String           @unique
+  description String?
+  module      String
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  roles       RolePermission[]
+}
+
+model UserRole {
+  userId     String
+  roleId     String
+  assignedAt DateTime @default(now())
+  assignedBy String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model Session {
+  id                 String   @id @default(cuid())
+  userId             String
+  refreshTokenHash   String   @unique
+  expiresAt          DateTime
+  revokedAt          DateTime?
+  replacedBySessionId String?
+  userAgent          String?
+  ipAddress          String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id            String   @id @default(cuid())
+  userId        String
+  requestedById String?
+  tokenHash     String   @unique
+  expiresAt     DateTime
+  usedAt        DateTime?
+  invalidatedAt DateTime?
+  createdAt     DateTime @default(now())
+
+  user        User  @relation("PasswordResetTarget", fields: [userId], references: [id], onDelete: Cascade)
+  requestedBy User? @relation("PasswordResetRequester", fields: [requestedById], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id           String       @id @default(cuid())
+  actorUserId  String?
+  targetUserId String?
+  action       String
+  entityType   String
+  entityId     String?
+  outcome      AuditOutcome @default(SUCCESS)
+  metadata     Json?
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime     @default(now())
+
+  actorUser  User? @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  targetUser User? @relation("AuditTargetUser", fields: [targetUserId], references: [id], onDelete: SetNull)
+
+  @@index([actorUserId])
+  @@index([targetUserId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+/// Fundação técnica legada - manter apenas se necessário; não usar para negócio.
 model SystemHealthCheck {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())

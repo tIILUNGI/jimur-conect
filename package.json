@@ -14,19 +14,25 @@
     "db:down": "docker compose down",
     "prisma:generate": "pnpm --filter @jimur/api exec prisma generate --schema ../../prisma/schema.prisma",
     "prisma:migrate": "pnpm --filter @jimur/api exec prisma migrate dev --schema ../../prisma/schema.prisma",
-    "prisma:push": "pnpm --filter @jimur/api exec prisma db push --schema ../../prisma/schema.prisma"
+    "prisma:push": "pnpm --filter @jimur/api exec prisma db push --schema ../../prisma/schema.prisma",
+    "prisma:seed": "pnpm exec tsx prisma/seed.ts"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
       "@nestjs/core",
       "@prisma/client",
       "@prisma/engines",
+      "argon2",
       "esbuild",
       "prisma"
     ]
   },
   "devDependencies": {
     "@prisma/client": "6.19.3",
-    "prisma": "6.19.3"
+    "prisma": "6.19.3",
+    "tsx": "^4.23.15"
   }
 }
