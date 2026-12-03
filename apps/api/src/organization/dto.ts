@@ -23,3 +23,8 @@ export class UpdateLeadershipDto {
   @IsOptional() @IsBoolean() isActive?: boolean;
   @IsOptional() @IsString() notes?: string;
 }
+
+export class AddCommitteeMemberDto {
+  @IsString() @MinLength(2) userId!: string;
+  @IsString() @MinLength(2) role!: string; // SECRETARIO | VICE_SECRETARIO | COLABORADOR
+}

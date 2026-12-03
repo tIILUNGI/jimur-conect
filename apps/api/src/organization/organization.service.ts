@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 
@@ -80,6 +80,76 @@ export class OrganizationService {
     if (!await this.prisma.leadershipAssignment.findUnique({ where: { id } })) throw new NotFoundException('Atribuição não encontrada.');
     await this.prisma.leadershipAssignment.delete({ where: { id } });
     await this.audit.log({ actorUserId: actorId, action: 'LEADERSHIP_DELETED', entityType: 'LeadershipAssignment', entityId: id });
+    return { ok: true };
+  }
+
+  // Committee workspace
+  async getCommittee(id: string) {
+    const c = await this.prisma.committee.findUnique({
+      where: { id },
+      include: {
+        members: { include: { user: { select: { id: true, fullName: true, email: true } } }, orderBy: { createdAt: 'asc' } },
+        _count: { select: { activities: true, reports: true } },
+      },
+    });
+    if (!c) throw new NotFoundException('Comissão não encontrada.');
+    return c;
+  }
+
+  async getCommitteeWorkspace(id: string) {
+    const committee = await this.getCommittee(id);
+    const [activities, reports, pending, realized, notRealized] = await Promise.all([
+      this.prisma.activity.findMany({
+        where: { committeeId: id },
+        orderBy: [{ plannedDate: 'desc' }, { createdAt: 'desc' }],
+        take: 20,
+        include: { committee: { select: { id: true, name: true } } },
+      }),
+      this.prisma.report.findMany({ where: { committeeId: id }, orderBy: { createdAt: 'desc' }, take: 10 }),
+      this.prisma.activity.count({ where: { committeeId: id, executionStatus: 'PENDING' } }),
+      this.prisma.activity.count({ where: { committeeId: id, executionStatus: 'REALIZED' } }),
+      this.prisma.activity.count({ where: { committeeId: id, executionStatus: 'NOT_REALIZED' } }),
+    ]);
+    return {
+      committee,
+      stats: {
+        members: committee.members.length,
+        activities: committee._count.activities,
+        reports: committee._count.reports,
+        pending, realized, notRealized,
+      },
+      activities,
+      reports,
+    };
+  }
+
+  async listMyCommittees(userId: string) {
+    return this.prisma.committee.findMany({
+      where: { members: { some: { userId } }, isActive: true },
+      orderBy: { name: 'asc' },
+      include: { _count: { select: { members: true, activities: true } } },
+    });
+  }
+
+  async addCommitteeMember(committeeId: string, dto: any, actorId?: string) {
+    await this.ensureCommittee(committeeId);
+    const user = await this.prisma.user.findUnique({ where: { id: dto.userId } });
+    if (!user) throw new NotFoundException('Utilizador não encontrado.');
+    const exists = await this.prisma.committeeMember.findUnique({ where: { committeeId_userId: { committeeId, userId: dto.userId } } }).catch(() => null);
+    if (exists) throw new BadRequestException('Utilizador já é membro desta comissão.');
+    const m = await this.prisma.committeeMember.create({
+      data: { committeeId, userId: dto.userId, role: dto.role },
+      include: { user: { select: { id: true, fullName: true, email: true } } },
+    });
+    await this.audit.log({ actorUserId: actorId, action: 'COMMITTEE_MEMBER_ADDED', entityType: 'CommitteeMember', entityId: m.id, metadata: { committeeId, userId: dto.userId, role: dto.role } });
+    return m;
+  }
+
+  async removeCommitteeMember(committeeId: string, memberId: string, actorId?: string) {
+    const m = await this.prisma.committeeMember.findFirst({ where: { id: memberId, committeeId } });
+    if (!m) throw new NotFoundException('Membro da comissão não encontrado.');
+    await this.prisma.committeeMember.delete({ where: { id: memberId } });
+    await this.audit.log({ actorUserId: actorId, action: 'COMMITTEE_MEMBER_REMOVED', entityType: 'CommitteeMember', entityId: memberId, metadata: { committeeId } });
     return { ok: true };
   }
 }

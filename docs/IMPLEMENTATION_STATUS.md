@@ -6,7 +6,7 @@
 
 ## Implementado
 - **Fase 1**: Monorepo, Docker/Postgres, Prisma, Auth (Argon2id, cookies, refresh, recuperação token uso único), RBAC backend, gestão de utilizadores (Director/Secretário Executivo), auditoria, Swagger.
-- **Fase 2**: Organização (comissões, classes, cargos/mandatos), Membros (CRUD, pesquisa, histórico base), perfis/roles seed.
+- **Fase 2**: Organização (comissões, classes, cargos/mandatos), Membros (CRUD, pesquisa, histórico base), perfis/roles seed. **Espaço de trabalho por comissão**: `/comissoes/:id` com resumo, membros da comissão, actividades e relatórios; gestão de membros da comissão (add/remove) com auditoria.
 - **Fase 3**: Secretariado (reuniões, presenças, actas, correspondência, arquivo documental).
 - **Fase 4**: Actividades - PENDENTE por defeito; REALIZADA exige data efectiva, resumo, cumprimento 0-100; NÃO REALIZADA exige justificação; histórico de estados; revisão separada; relatório por comissão.
 - **Fase 5**: Tesouraria (transacções, resumo Kz/AOA, orçamentos/rubricas base) e Património (bens, movimentações).

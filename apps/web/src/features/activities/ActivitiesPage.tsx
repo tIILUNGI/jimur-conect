@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { Card } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/PageHeader';
@@ -7,21 +8,27 @@ import { Input } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 
 export function ActivitiesPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const committeeFilter = searchParams.get('committeeId') || '';
   const [items, setItems] = useState<any[]>([]);
   const [committees, setCommittees] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ committeeId: '', title: '', type: 'PLANNED', plannedDate: '', objective: '', target: '' });
+  const [form, setForm] = useState({ committeeId: committeeFilter, title: '', type: 'PLANNED', plannedDate: '', objective: '', target: '' });
   const [statusForm, setStatusForm] = useState<any>({ id: '', status: 'REALIZED', effectiveDate: '', resultSummary: '', objectiveCompletion: '', nonRealizationReason: '' });
 
   async function load() {
     try {
-      const [a, c] = await Promise.all([api.get('/activities'), api.get('/committees')]);
+      const [a, c] = await Promise.all([
+        api.get('/activities', { params: committeeFilter ? { committeeId: committeeFilter } : undefined }),
+        api.get('/committees'),
+      ]);
       setItems(a.data); setCommittees(c.data);
     } catch (e: any) { setError(e?.response?.data?.message || 'Erro ao carregar actividades.'); }
   }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [committeeFilter]);
+  useEffect(() => { setForm((f) => ({ ...f, committeeId: committeeFilter || f.committeeId })); }, [committeeFilter]);
 
   async function create(e: FormEvent) {
     e.preventDefault(); setError(null); setNotice(null);

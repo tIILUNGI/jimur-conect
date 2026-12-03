@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { Card } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/PageHeader';
@@ -40,7 +41,7 @@ export function OrganizationPage() {
 
       {tab === 'committees' && <Card className="p-5 space-y-4">
         <form onSubmit={createCommittee} className="grid gap-3 sm:grid-cols-3"><Input placeholder="Nome da comissão" value={name} onChange={e=>setName(e.target.value)} required /><Input placeholder="Descrição" value={desc} onChange={e=>setDesc(e.target.value)} /><Button type="submit">Adicionar</Button></form>
-        <div className="overflow-x-auto"><table className="min-w-full text-sm"><thead className="bg-slate-50"><tr><th className="px-3 py-2 text-left">Nome</th><th className="px-3 py-2 text-left">Descrição</th><th className="px-3 py-2 text-left">Actividades</th></tr></thead><tbody>{committees.map(c => <tr key={c.id} className="border-t"><td className="px-3 py-2 font-medium">{c.name}</td><td className="px-3 py-2">{c.description||'—'}</td><td className="px-3 py-2">{c._count?.activities ?? 0}</td></tr>)}{committees.length===0 && <tr><td colSpan={3} className="px-3 py-3 text-slate-500">Sem comissões.</td></tr>}</tbody></table></div>
+        <div className="overflow-x-auto"><table className="min-w-full text-sm"><thead className="bg-slate-50"><tr><th className="px-3 py-2 text-left">Nome</th><th className="px-3 py-2 text-left">Descrição</th><th className="px-3 py-2 text-left">Actividades</th><th className="px-3 py-2 text-left">Espaço</th></tr></thead><tbody>{committees.map(c => <tr key={c.id} className="border-t"><td className="px-3 py-2 font-medium">{c.name}</td><td className="px-3 py-2">{c.description||'—'}</td><td className="px-3 py-2">{c._count?.activities ?? 0}</td><td className="px-3 py-2"><Link to={`/comissoes/${c.id}`} className="text-[var(--primary)] hover:underline font-medium">Abrir espaço</Link></td></tr>)}{committees.length===0 && <tr><td colSpan={4} className="px-3 py-3 text-slate-500">Sem comissões.</td></tr>}</tbody></table></div>
       </Card>}
 
       {tab === 'classes' && <Card className="p-5 space-y-4">

@@ -6,6 +6,7 @@ import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { UsersPage } from '../features/users/UsersPage';
 import { MembersPage } from '../features/members/MembersPage';
 import { OrganizationPage } from '../features/organization/OrganizationPage';
+import { CommitteeWorkspacePage } from '../features/committees/CommitteeWorkspacePage';
 import { ActivitiesPage } from '../features/activities/ActivitiesPage';
 import { SecretariatPage } from '../features/secretariat/SecretariatPage';
 import { FinancePage } from '../features/finance/FinancePage';
@@ -28,6 +29,7 @@ export function App() {
             <Route index element={<DashboardPage />} />
             <Route path="membros" element={<MembersPage />} />
             <Route path="organizacao" element={<OrganizationPage />} />
+            <Route path="comissoes/:id" element={<CommitteeWorkspacePage />} />
             <Route path="actividades" element={<ActivitiesPage />} />
             <Route path="secretariado" element={<SecretariatPage />} />
             <Route path="tesouraria" element={<FinancePage />} />
