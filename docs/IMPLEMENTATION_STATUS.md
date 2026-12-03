@@ -1,79 +1,39 @@
 # JIMUR CONECT — Estado de Implementação
 
-> Actualizar este ficheiro em cada fase/tarefa concluída.
+## Estado actual
+- **Fases 1-6 (núcleo MVP)**: implementadas em base funcional (API + Web + DB).
+- **Fase 7**: parcialmente pendente (testes e2e completos, hardening final, backups/restauro, CI/CD, deploy).
 
-## Fase actual
+## Implementado
+- **Fase 1**: Monorepo, Docker/Postgres, Prisma, Auth (Argon2id, cookies, refresh, recuperação token uso único), RBAC backend, gestão de utilizadores (Director/Secretário Executivo), auditoria, Swagger.
+- **Fase 2**: Organização (comissões, classes, cargos/mandatos), Membros (CRUD, pesquisa, histórico base), perfis/roles seed.
+- **Fase 3**: Secretariado (reuniões, presenças, actas, correspondência, arquivo documental).
+- **Fase 4**: Actividades - PENDENTE por defeito; REALIZADA exige data efectiva, resumo, cumprimento 0-100; NÃO REALIZADA exige justificação; histórico de estados; revisão separada; relatório por comissão.
+- **Fase 5**: Tesouraria (transacções, resumo Kz/AOA, orçamentos/rubricas base) e Património (bens, movimentações).
+- **Fase 6**: Estatística/Relatórios - estrutura e indicadores reais básicos; **M.E.O. oficial marcado PENDENTE_VALIDATION** (Manual DDJL 2022 não implementado por regra).
+- **UI**: Layout institucional responsivo, sidebar/drawer mobile, login redesenhado, páginas reais para todos os módulos.
 
-- **Fase 1 — Fundação + Identidade/Acesso** (em curso, núcleo funcional entregue)
-- Concluído: Tarefa 1.1 (fundação) e Tarefa 1.2 (base auth/RBAC/admin/auditoria).
-- Em falta na Fase 1: endurecimento (rate limiting, CSRF conforme estratégia, testes integração/e2e auth, Swagger completo, UX de alteração obrigatória de palavra-passe no primeiro acesso, gestão de perfis/permissões UI avançada, limpeza de placeholders).
+## Gaps / próximo endurecimento
+- Upload real de ficheiros (comprovativos/evidências) com armazenamento privado e validação.
+- Exportações PDF/Excel/CSV completas dos relatórios.
+- Fluxo UI obrigatório de alteração de palavra-passe no primeiro acesso.
+- Rate limiting login, CSRF/hardening produção, políticas de sessão/cookies por ambiente.
+- Scoping fino por comissão/perfil em todos endpoints (alguns já por permissão, falta regra de propriedade por comissão).
+- Testes integração/e2e (Playwright) e cobertura maior.
+- Notificações automáticas por eventos.
+- Backups/restauro documentado e testado, CI/CD, deploy.
+- M.E.O. oficial: aguarda Manual DDJL 2022 (não inventar).
 
-## Funcionalidades concluídas
+## Decisões institucionais pendentes (secção 17)
+M.E.O., categorias/estados oficiais de membro, validação institucional de actividades, autorização de despesas, modelos/fluxo final de relatórios, privacidade/conservação, infraestrutura cloud/região/backups/custos, regras para novos Admins Gerais/mandatos.
 
-- [x] Monorepo pnpm, Docker Postgres, Prisma, scripts, lint/typecheck/test/build.
-- [x] Schema Prisma: `User`, `Role`, `Permission`, `UserRole`, `RolePermission`, `Session`, `PasswordResetToken`, `AuditLog`.
-- [x] Seed controlado por env: cria roles `DIRECTOR` e `SECRETARIO_EXECUTIVO` (Admins Gerais) e permissões base; bootstrap opcional de contas via `ADMIN_BOOTSTRAP_*`.
-- [x] Auth backend: login, logout, refresh (rotação), me, recuperação por token de uso único, confirmação, alteração de palavra-passe.
-- [x] Palavras-passe com Argon2id; nunca expostas.
-- [x] RBAC backend: `JwtAuthGuard` + `PermissionsGuard`, negação por omissão, `@Public`, `@RequirePermissions`.
-- [x] Gestão de utilizadores (API): listar, criar, editar, suspender, reactivar, iniciar reposição — restrita a `users.manage`.
-- [x] Auditoria persistente para eventos auth/admin principais.
-- [x] Swagger em `/api/docs`.
-- [x] Frontend: login, recuperação de palavra-passe, layout autenticado, painel base, gestão de utilizadores (Admins Gerais).
-- [x] Verificação: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` passam.
-
-## Funcionalidades incompletas
-
-### Fase 1 (restante)
-- [ ] Fluxo UI dedicado para alteração obrigatória de palavra-passe no primeiro acesso (backend já suporta `mustChangePassword`).
-- [ ] Rate limiting / protecção brute force no login.
-- [ ] Política CSRF/cookies endurecida para produção (Secure/SameSite configurável, CSRF token se necessário).
-- [ ] Testes de integração API para auth/RBAC/recuperação/auditoria.
-- [ ] Testes e2e Playwright para login e gestão de utilizadores.
-- [ ] UI de auditoria e gestão de perfis/permissões mais completa.
-- [ ] Melhorar mensagens/UX mobile e acessibilidade.
-
-### Fases seguintes
-- [ ] Fase 2: Organização, membros, cargos, comissões, mandatos.
-- [ ] Fase 3: Secretariado Executivo (reuniões, actas, correspondência, arquivo).
-- [ ] Fase 4: Actividades (PENDENTE/REALIZADA/NÃO REALIZADA, justificações, evidências, histórico, relatórios).
-- [ ] Fase 5: Tesouraria e património.
-- [ ] Fase 6: M.E.O. (após validação Manual DDJL 2022) e relatórios.
-- [ ] Fase 7: Qualidade, segurança, backups, deploy.
-
-## Problemas conhecidos / notas
-
-- Porta 5432 ocupada por Postgres local no host; dev usa `POSTGRES_PORT=5433`.
-- `.env` local contém credenciais de bootstrap **apenas para desenvolvimento** (gitignored). Alterar antes de qualquer ambiente real.
-- Recuperação de palavra-passe em dev regista token no console do servidor (não fazer em produção); resposta API é neutra.
-- `packages/shared` lint/test ainda placeholders.
-- Permissões ainda mínimas (`users.manage`, `users.view`, `audit.view`); expandir por módulo nas fases seguintes.
-- Criação de novos Administradores Gerais está tecnicamente possível via atribuição de role, mas **deve ser restringida por validação institucional** (pendência Adenda/Caderno secção 17).
-
-## Decisões pendentes (institucionais)
-
-- M.E.O.: campos/fórmulas/classificações (Manual DDJL 2022).
-- Categorias e estados oficiais de membro.
-- Responsável pela validação institucional de actividades.
-- Processo de autorização de despesas.
-- Modelos finais e fluxo de submissão de relatórios.
-- Regras de privacidade/conservação de dados pessoais.
-- Infraestrutura cloud/região/backups/custos.
-- Regras para alteração de titulares/criação de novos Administradores Gerais.
-
-## Comandos úteis
-
+## Execução
 ```bash
 pnpm install
-copy .env.example .env
+cp .env.example .env  # ajustar
 pnpm db:up
 pnpm prisma:push
 pnpm prisma:seed
-pnpm dev          # api + web
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
+pnpm dev
 ```
-
-Credenciais dev seed (apenas local, alterar): `director@jimur.local` / `Director@2026!Temp`, `secretario@jimur.local` / `Secretario@2026!Temp` (ambos com `mustChangePassword=true`).
+Web: http://localhost:5173 | API: http://localhost:3000/api/v1 | Swagger: http://localhost:3000/api/docs

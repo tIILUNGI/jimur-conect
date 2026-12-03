@@ -1,0 +1,45 @@
+import { FormEvent, useEffect, useState } from 'react';
+import { api } from '../../lib/api';
+import { Card } from '../../components/ui/Card';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { Button } from '../../components/ui/Button';
+import { Input } from '../../components/ui/Input';
+
+export function FinancePage() {
+  const [txs, setTxs] = useState<any[]>([]);
+  const [summary, setSummary] = useState<any>(null);
+  const [form, setForm] = useState({ type: 'INCOME', description: '', amount: '', date: '', category: '', sourceOrPayee: '' });
+  const [error, setError] = useState<string | null>(null);
+
+  async function load() { try { const [t,s] = await Promise.all([api.get('/finance/transactions'), api.get('/finance/summary')]); setTxs(t.data); setSummary(s.data); } catch(e:any){ setError(e?.response?.data?.message||'Erro ao carregar tesouraria.'); } }
+  useEffect(()=>{void load();},[]);
+
+  async function create(e:FormEvent){ e.preventDefault(); setError(null); try { await api.post('/finance/transactions', {...form, amount:Number(form.amount)}); setForm({ type:'INCOME',description:'',amount:'',date:'',category:'',sourceOrPayee:'' }); await load(); } catch(e:any){ setError(e?.response?.data?.message||'Erro ao registar movimento.'); } }
+
+  const kz = (v:number)=> new Intl.NumberFormat('pt-AO',{style:'currency',currency:'AOA'}).format(v||0);
+
+  return <div>
+    <PageHeader title="Tesouraria" subtitle="Orçamento, receitas, despesas e controlo financeiro em Kz/AOA." />
+    {error && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{String(error)}</div>}
+    <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <Card className="p-4"><div className="text-sm text-slate-500">Receitas</div><div className="text-2xl font-semibold text-emerald-700">{kz(summary?.totalIncome||0)}</div></Card>
+      <Card className="p-4"><div className="text-sm text-slate-500">Despesas</div><div className="text-2xl font-semibold text-red-700">{kz(summary?.totalExpense||0)}</div></Card>
+      <Card className="p-4"><div className="text-sm text-slate-500">Saldo</div><div className="text-2xl font-semibold text-slate-900">{kz(summary?.balance||0)}</div></Card>
+    </div>
+    <Card className="mb-6 p-5"><h2 className="mb-3 font-semibold">Registar movimento</h2>
+      <form onSubmit={create} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <select className="rounded-md border border-slate-300 px-3 py-2 text-sm" value={form.type} onChange={e=>setForm({...form,type:e.target.value})}><option value="INCOME">Receita</option><option value="EXPENSE">Despesa</option></select>
+        <Input placeholder="Descrição *" value={form.description} onChange={e=>setForm({...form,description:e.target.value})} required />
+        <Input type="number" min={0} step="0.01" placeholder="Valor (Kz) *" value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})} required />
+        <Input type="date" value={form.date} onChange={e=>setForm({...form,date:e.target.value})} required />
+        <Input placeholder="Categoria" value={form.category} onChange={e=>setForm({...form,category:e.target.value})} />
+        <Input placeholder="Origem/Destinatário" value={form.sourceOrPayee} onChange={e=>setForm({...form,sourceOrPayee:e.target.value})} />
+        <div className="sm:col-span-2 lg:col-span-3"><Button type="submit">Guardar movimento</Button></div>
+      </form>
+    </Card>
+    <Card className="p-4 overflow-x-auto"><table className="min-w-full text-sm"><thead className="bg-slate-50"><tr><th className="px-3 py-2 text-left">Data</th><th className="px-3 py-2 text-left">Tipo</th><th className="px-3 py-2 text-left">Descrição</th><th className="px-3 py-2 text-left">Categoria</th><th className="px-3 py-2 text-right">Valor</th></tr></thead><tbody>
+      {txs.map(t=><tr key={t.id} className="border-t"><td className="px-3 py-2">{new Date(t.date).toLocaleDateString('pt-AO')}</td><td className="px-3 py-2">{t.type==='INCOME'?'Receita':'Despesa'}</td><td className="px-3 py-2">{t.description}</td><td className="px-3 py-2">{t.category||'—'}</td><td className="px-3 py-2 text-right font-medium">{kz(Number(t.amount))}</td></tr>)}
+      {txs.length===0 && <tr><td colSpan={5} className="px-3 py-3 text-slate-500">Sem movimentos.</td></tr>}
+    </tbody></table></Card>
+  </div>;
+}

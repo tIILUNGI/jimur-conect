@@ -4,13 +4,18 @@ import { LoginPage } from '../features/authentication/LoginPage';
 import { PasswordRecoveryPage } from '../features/authentication/PasswordRecoveryPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { UsersPage } from '../features/users/UsersPage';
+import { MembersPage } from '../features/members/MembersPage';
+import { OrganizationPage } from '../features/organization/OrganizationPage';
+import { ActivitiesPage } from '../features/activities/ActivitiesPage';
+import { SecretariatPage } from '../features/secretariat/SecretariatPage';
+import { FinancePage } from '../features/finance/FinancePage';
+import { AssetsPage } from '../features/assets/AssetsPage';
+import { ReportsPage } from '../features/reports/ReportsPage';
+import { StatisticsPage } from '../features/statistics/StatisticsPage';
+import { NotificationsPage } from '../features/notifications/NotificationsPage';
+import { SettingsPage } from '../features/settings/SettingsPage';
 import { AppLayout } from '../layouts/AppLayout';
 import { ProtectedRoute } from '../routes/ProtectedRoute';
-import { PlaceholderPage } from '../components/ui/PlaceholderPage';
-
-const P = ({ title, description }: { title: string; description: string }) => (
-  <PlaceholderPage title={title} description={description} />
-);
 
 export function App() {
   return (
@@ -19,26 +24,19 @@ export function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/recuperar-palavra-passe" element={<PasswordRecoveryPage />} />
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <AppLayout />
-              </ProtectedRoute>
-            }
-          >
+          <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
             <Route index element={<DashboardPage />} />
-            <Route path="membros" element={<P title="Membros" description="Gestão de fichas, histórico, entradas, saídas e transferências." />} />
-            <Route path="organizacao" element={<P title="Organização" description="Direcção, comissões, classes, cargos, mandatos e histórico institucional." />} />
-            <Route path="actividades" element={<P title="Actividades" description="Plano de actividades, execução, justificações, evidências e relatórios por comissão." />} />
-            <Route path="secretariado" element={<P title="Secretariado Executivo" description="Reuniões, actas, correspondência, arquivo e convocatórias." />} />
-            <Route path="tesouraria" element={<P title="Tesouraria" description="Orçamento, receitas, despesas, comprovativos e relatórios financeiros." />} />
-            <Route path="patrimonio" element={<P title="Património" description="Inventário, movimentações, manutenção e baixas de bens." />} />
-            <Route path="estatistica" element={<P title="Estatística M.E.O." description="Indicadores e mapas estatísticos conforme validação institucional." />} />
-            <Route path="relatorios" element={<P title="Relatórios" description="Relatórios de comissões, secretariado, tesouraria e exportações." />} />
-            <Route path="notificacoes" element={<P title="Notificações" description="Alertas operacionais e institucionais para o utilizador autenticado." />} />
+            <Route path="membros" element={<MembersPage />} />
+            <Route path="organizacao" element={<OrganizationPage />} />
+            <Route path="actividades" element={<ActivitiesPage />} />
+            <Route path="secretariado" element={<SecretariatPage />} />
+            <Route path="tesouraria" element={<FinancePage />} />
+            <Route path="patrimonio" element={<AssetsPage />} />
+            <Route path="estatistica" element={<StatisticsPage />} />
+            <Route path="relatorios" element={<ReportsPage />} />
+            <Route path="notificacoes" element={<NotificationsPage />} />
             <Route path="utilizadores" element={<UsersPage />} />
-            <Route path="definicoes" element={<P title="Definições" description="Configurações gerais, perfis, permissões e parâmetros do sistema." />} />
+            <Route path="definicoes" element={<SettingsPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

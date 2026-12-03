@@ -8,55 +8,125 @@ const PERMISSIONS = {
   USERS_MANAGE: 'users.manage',
   USERS_VIEW: 'users.view',
   AUDIT_VIEW: 'audit.view',
+  MEMBERS_VIEW: 'members.view',
+  MEMBERS_MANAGE: 'members.manage',
+  ORGANIZATION_VIEW: 'organization.view',
+  ORGANIZATION_MANAGE: 'organization.manage',
+  ACTIVITIES_VIEW: 'activities.view',
+  ACTIVITIES_MANAGE: 'activities.manage',
+  ACTIVITIES_REVIEW: 'activities.review',
+  SECRETARIAT_VIEW: 'secretariat.view',
+  SECRETARIAT_MANAGE: 'secretariat.manage',
+  FINANCE_VIEW: 'finance.view',
+  FINANCE_MANAGE: 'finance.manage',
+  ASSETS_VIEW: 'assets.view',
+  ASSETS_MANAGE: 'assets.manage',
+  REPORTS_VIEW: 'reports.view',
+  REPORTS_MANAGE: 'reports.manage',
+  STATISTICS_VIEW: 'statistics.view',
+  STATISTICS_MANAGE: 'statistics.manage',
+  NOTIFICATIONS_VIEW: 'notifications.view',
 } as const;
 
 const ROLE_CODES = {
   DIRECTOR: 'DIRECTOR',
   SECRETARIO_EXECUTIVO: 'SECRETARIO_EXECUTIVO',
+  VICE_DIRECTOR: 'VICE_DIRECTOR',
+  TESOUREIRO: 'TESOUREIRO',
+  SECRETARIO_COMISSAO: 'SECRETARIO_COMISSAO',
+  VICE_SECRETARIO: 'VICE_SECRETARIO',
+  COLABORADOR: 'COLABORADOR',
+  CONSELHEIRO: 'CONSELHEIRO',
 } as const;
 
+const ALL_PERMS = Object.values(PERMISSIONS);
+
+const ROLE_DEFS: Array<{ code: string; name: string; description: string; perms: string[] }> = [
+  {
+    code: ROLE_CODES.DIRECTOR,
+    name: 'Director',
+    description: 'Administrador Geral (Adenda v1.2). Gestão de contas e acesso aos módulos autorizados.',
+    perms: ALL_PERMS,
+  },
+  {
+    code: ROLE_CODES.SECRETARIO_EXECUTIVO,
+    name: 'Secretário Executivo',
+    description: 'Administrador Geral (Adenda v1.2). Secretariado Executivo e gestão de contas.',
+    perms: ALL_PERMS,
+  },
+  {
+    code: ROLE_CODES.VICE_DIRECTOR,
+    name: 'Vice-Director',
+    description: 'Acompanhamento institucional conforme permissões atribuídas.',
+    perms: [
+      PERMISSIONS.USERS_VIEW, PERMISSIONS.MEMBERS_VIEW, PERMISSIONS.ORGANIZATION_VIEW,
+      PERMISSIONS.ACTIVITIES_VIEW, PERMISSIONS.SECRETARIAT_VIEW, PERMISSIONS.FINANCE_VIEW,
+      PERMISSIONS.ASSETS_VIEW, PERMISSIONS.REPORTS_VIEW, PERMISSIONS.STATISTICS_VIEW, PERMISSIONS.NOTIFICATIONS_VIEW,
+    ],
+  },
+  {
+    code: ROLE_CODES.TESOUREIRO,
+    name: 'Tesoureiro',
+    description: 'Gestão financeira e patrimonial autorizada.',
+    perms: [
+      PERMISSIONS.FINANCE_VIEW, PERMISSIONS.FINANCE_MANAGE, PERMISSIONS.ASSETS_VIEW, PERMISSIONS.ASSETS_MANAGE,
+      PERMISSIONS.REPORTS_VIEW, PERMISSIONS.STATISTICS_VIEW, PERMISSIONS.NOTIFICATIONS_VIEW,
+    ],
+  },
+  {
+    code: ROLE_CODES.SECRETARIO_COMISSAO,
+    name: 'Secretário de Comissão',
+    description: 'Gestão das actividades e relatórios da sua comissão.',
+    perms: [
+      PERMISSIONS.ACTIVITIES_VIEW, PERMISSIONS.ACTIVITIES_MANAGE, PERMISSIONS.REPORTS_VIEW,
+      PERMISSIONS.NOTIFICATIONS_VIEW, PERMISSIONS.MEMBERS_VIEW, PERMISSIONS.ORGANIZATION_VIEW,
+    ],
+  },
+  {
+    code: ROLE_CODES.VICE_SECRETARIO,
+    name: 'Vice-Secretário',
+    description: 'Apoio à comissão conforme permissões atribuídas.',
+    perms: [PERMISSIONS.ACTIVITIES_VIEW, PERMISSIONS.ACTIVITIES_MANAGE, PERMISSIONS.REPORTS_VIEW, PERMISSIONS.NOTIFICATIONS_VIEW],
+  },
+  {
+    code: ROLE_CODES.COLABORADOR,
+    name: 'Colaborador',
+    description: 'Acesso limitado às actividades/tarefas atribuídas.',
+    perms: [PERMISSIONS.ACTIVITIES_VIEW, PERMISSIONS.NOTIFICATIONS_VIEW],
+  },
+  {
+    code: ROLE_CODES.CONSELHEIRO,
+    name: 'Conselheiro',
+    description: 'Consulta de informações autorizadas.',
+    perms: [PERMISSIONS.MEMBERS_VIEW, PERMISSIONS.ACTIVITIES_VIEW, PERMISSIONS.REPORTS_VIEW, PERMISSIONS.STATISTICS_VIEW, PERMISSIONS.NOTIFICATIONS_VIEW],
+  },
+];
+
 async function main() {
-  const usersPerm = await prisma.permission.upsert({
-    where: { code: PERMISSIONS.USERS_MANAGE },
-    create: { code: PERMISSIONS.USERS_MANAGE, module: 'users', description: 'Gerir utilizadores e contas' },
-    update: {},
-  });
-  const usersViewPerm = await prisma.permission.upsert({
-    where: { code: PERMISSIONS.USERS_VIEW },
-    create: { code: PERMISSIONS.USERS_VIEW, module: 'users', description: 'Visualizar utilizadores' },
-    update: {},
-  });
-  const auditPerm = await prisma.permission.upsert({
-    where: { code: PERMISSIONS.AUDIT_VIEW },
-    create: { code: PERMISSIONS.AUDIT_VIEW, module: 'audit', description: 'Visualizar auditoria' },
-    update: {},
-  });
-
-  const allPerms = [usersPerm, usersViewPerm, auditPerm];
-
-  for (const role of [
-    { code: ROLE_CODES.DIRECTOR, name: 'Director', description: 'Administrador Geral (conforme Adenda v1.2)' },
-    { code: ROLE_CODES.SECRETARIO_EXECUTIVO, name: 'Secretário Executivo', description: 'Administrador Geral (conforme Adenda v1.2)' },
-  ]) {
-    await prisma.role.upsert({
-      where: { code: role.code },
-      create: {
-        code: role.code,
-        name: role.name,
-        description: role.description,
-        isSystem: true,
-        permissions: { create: allPerms.map((p) => ({ permissionId: p.id })) },
-      },
-      update: {
-        name: role.name,
-        description: role.description,
-        isSystem: true,
-      },
+  // permissions
+  for (const code of ALL_PERMS) {
+    const [module] = code.split('.');
+    await prisma.permission.upsert({
+      where: { code },
+      create: { code, module, description: code },
+      update: { module },
     });
-    // Ensure permissions are present
-    const dbRole = await prisma.role.findUniqueOrThrow({ where: { code: role.code } });
-    await prisma.rolePermission.deleteMany({ where: { roleId: dbRole.id } });
-    await prisma.rolePermission.createMany({ data: allPerms.map((p) => ({ roleId: dbRole.id, permissionId: p.id })) });
+  }
+  const permRows = await prisma.permission.findMany({ where: { code: { in: ALL_PERMS } } });
+  const permByCode = new Map(permRows.map((p) => [p.code, p]));
+
+  for (const def of ROLE_DEFS) {
+    await prisma.role.upsert({
+      where: { code: def.code },
+      create: { code: def.code, name: def.name, description: def.description, isSystem: true },
+      update: { name: def.name, description: def.description, isSystem: true },
+    });
+    const role = await prisma.role.findUniqueOrThrow({ where: { code: def.code } });
+    await prisma.rolePermission.deleteMany({ where: { roleId: role.id } });
+    await prisma.rolePermission.createMany({
+      data: def.perms.map((c) => ({ roleId: role.id, permissionId: permByCode.get(c)!.id })),
+      skipDuplicates: true,
+    });
   }
 
   async function bootstrapUser(envPrefix: string, roleCode: string, defaultName: string) {
@@ -66,36 +136,22 @@ async function main() {
     if (!email || !pass) return;
     const normalized = email.toLowerCase().trim();
     const existing = await prisma.user.findUnique({ where: { email: normalized } });
-    if (existing) {
-      console.log(`[SEED] Utilizador já existe: ${normalized}`);
-      return;
-    }
+    if (existing) return console.log(`[SEED] Utilizador já existe: ${normalized}`);
     const role = await prisma.role.findUniqueOrThrow({ where: { code: roleCode } });
     const hash = await argon2.hash(pass, { type: argon2.argon2id });
     await prisma.user.create({
       data: {
-        fullName: name,
-        email: normalized,
-        passwordHash: hash,
-        status: 'PENDING_PASSWORD_CHANGE',
-        mustChangePassword: true,
+        fullName: name, email: normalized, passwordHash: hash,
+        status: 'PENDING_PASSWORD_CHANGE', mustChangePassword: true,
         roles: { create: [{ roleId: role.id }] },
       },
     });
-    console.log(`[SEED] Criado utilizador ${roleCode}: ${normalized} (deve alterar palavra-passe no primeiro acesso)`);
+    console.log(`[SEED] Criado ${roleCode}: ${normalized}`);
   }
 
   await bootstrapUser('ADMIN_BOOTSTRAP_DIRECTOR', ROLE_CODES.DIRECTOR, 'Director JIMUR');
   await bootstrapUser('ADMIN_BOOTSTRAP_SECRETARIO', ROLE_CODES.SECRETARIO_EXECUTIVO, 'Secretário Executivo JIMUR');
-
   console.log('[SEED] Concluído.');
 }
 
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+main().catch((e) => { console.error(e); process.exit(1); }).finally(async () => { await prisma.$disconnect(); });
