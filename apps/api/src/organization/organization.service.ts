@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 
@@ -6,8 +6,29 @@ import { AuditService } from '../audit/audit.service';
 export class OrganizationService {
   constructor(private prisma: PrismaService, private audit: AuditService) {}
 
+  private isGlobal(actor?: { id: string; permissions?: string[] }) {
+    const p = actor?.permissions || [];
+    return p.includes('users.manage') || p.includes('organization.manage') || p.includes('activities.review') || p.includes('reports.manage');
+  }
+  private async getScopedCommitteeIds(actor?: { id: string; permissions?: string[] }) {
+    if (!actor?.id || this.isGlobal(actor)) return null;
+    const rows = await this.prisma.committeeMember.findMany({ where: { userId: actor.id }, select: { committeeId: true } });
+    return rows.map(r => r.committeeId);
+  }
+  private async assertCommitteeAccess(actor: { id: string; permissions?: string[] } | undefined, committeeId: string) {
+    const scoped = await this.getScopedCommitteeIds(actor);
+    if (scoped && !scoped.includes(committeeId)) throw new ForbiddenException('Sem permissão para aceder a esta comissão.');
+  }
+
   // Committees
-  listCommittees() { return this.prisma.committee.findMany({ orderBy: { name: 'asc' }, include: { _count: { select: { members: true, activities: true } } } }); }
+  async listCommittees(actor?: { id: string; permissions?: string[] }) {
+    const scoped = await this.getScopedCommitteeIds(actor);
+    return this.prisma.committee.findMany({
+      where: scoped ? { id: { in: scoped.length ? scoped : ['__none__'] } } : undefined,
+      orderBy: { name: 'asc' },
+      include: { _count: { select: { members: true, activities: true } } },
+    });
+  }
   async createCommittee(dto: any, actorId?: string) {
     const c = await this.prisma.committee.create({ data: { name: dto.name, description: dto.description } });
     await this.audit.log({ actorUserId: actorId, action: 'COMMITTEE_CREATED', entityType: 'Committee', entityId: c.id });
@@ -84,7 +105,7 @@ export class OrganizationService {
   }
 
   // Committee workspace
-  async getCommittee(id: string) {
+  async getCommittee(id: string, actor?: { id: string; permissions?: string[] }) {
     const c = await this.prisma.committee.findUnique({
       where: { id },
       include: {
@@ -93,11 +114,12 @@ export class OrganizationService {
       },
     });
     if (!c) throw new NotFoundException('Comissão não encontrada.');
+    await this.assertCommitteeAccess(actor, id);
     return c;
   }
 
-  async getCommitteeWorkspace(id: string) {
-    const committee = await this.getCommittee(id);
+  async getCommitteeWorkspace(id: string, actor?: { id: string; permissions?: string[] }) {
+    const committee = await this.getCommittee(id, actor);
     const [activities, reports, pending, realized, notRealized] = await Promise.all([
       this.prisma.activity.findMany({
         where: { committeeId: id },

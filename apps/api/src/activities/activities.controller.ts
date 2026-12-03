@@ -10,7 +10,7 @@ export class ActivitiesController {
   constructor(private svc: ActivitiesService) {}
 
   @Get() @RequirePermissions(PERMISSIONS.ACTIVITIES_VIEW)
-  list(@Query('committeeId') committeeId?: string, @Query('programId') programId?: string) { return this.svc.list(committeeId, programId); }
+  list(@Query('committeeId') committeeId?: string, @Query('programId') programId?: string, @CurrentUser() u?: AuthUser) { return this.svc.list(committeeId, programId, u); }
 
   @Get('programs') @RequirePermissions(PERMISSIONS.ACTIVITIES_VIEW)
   listPrograms() { return this.svc.listPrograms(); }
@@ -22,10 +22,10 @@ export class ActivitiesController {
   updateProgram(@Param('id') id: string, @Body() dto: UpdateActivityProgramDto, @CurrentUser() u: AuthUser) { return this.svc.updateProgram(id, dto, u); }
 
   @Get('report/by-committee/:committeeId') @RequirePermissions(PERMISSIONS.ACTIVITIES_VIEW)
-  report(@Param('committeeId') committeeId: string) { return this.svc.reportByCommittee(committeeId); }
+  report(@Param('committeeId') committeeId: string, @CurrentUser() u?: AuthUser) { return this.svc.reportByCommittee(committeeId, u); }
 
   @Get(':id') @RequirePermissions(PERMISSIONS.ACTIVITIES_VIEW)
-  get(@Param('id') id: string) { return this.svc.get(id); }
+  get(@Param('id') id: string, @CurrentUser() u?: AuthUser) { return this.svc.get(id, u); }
 
   @Post() @RequirePermissions(PERMISSIONS.ACTIVITIES_MANAGE)
   create(@Body() dto: CreateActivityDto, @CurrentUser() u: AuthUser) { return this.svc.create(dto, u); }

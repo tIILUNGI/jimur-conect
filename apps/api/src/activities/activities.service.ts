@@ -7,25 +7,48 @@ import { AuditService } from '../audit/audit.service';
 export class ActivitiesService {
   constructor(private prisma: PrismaService, private audit: AuditService) {}
 
-  list(committeeId?: string, programId?: string) {
+  private isGlobal(actor?: { id: string; permissions?: string[] }) {
+    const p = actor?.permissions || [];
+    return p.includes('users.manage') || p.includes('organization.manage') || p.includes('activities.review') || p.includes('reports.manage');
+  }
+
+  private async getScopedCommitteeIds(actor?: { id: string; permissions?: string[] }) {
+    if (!actor?.id) return null;
+    if (this.isGlobal(actor)) return null; // null = no scope
+    const rows = await this.prisma.committeeMember.findMany({ where: { userId: actor.id }, select: { committeeId: true } });
+    return rows.map(r => r.committeeId);
+  }
+
+  private async assertCommitteeAccess(actor: { id: string; permissions?: string[] } | undefined, committeeId: string) {
+    const scoped = await this.getScopedCommitteeIds(actor);
+    if (scoped && !scoped.includes(committeeId)) throw new ForbiddenException('Sem permissão para aceder a esta comissão.');
+  }
+
+  async list(committeeId?: string, programId?: string, actor?: { id: string; permissions?: string[] }) {
+    const scoped = await this.getScopedCommitteeIds(actor);
+    if (committeeId) await this.assertCommitteeAccess(actor, committeeId);
+    const where: any = { ...(committeeId ? { committeeId } : {}), ...(programId ? { programId } : {}) };
+    if (!committeeId && scoped) where.committeeId = { in: scoped.length ? scoped : ['__none__'] };
     return this.prisma.activity.findMany({
-      where: { ...(committeeId ? { committeeId } : {}), ...(programId ? { programId } : {}) },
+      where,
       orderBy: [{ plannedDate: 'desc' }, { createdAt: 'desc' }],
       include: { committee: { select: { id: true, name: true } }, program: { select: { id: true, title: true, type: true, year: true, semester: true } } },
     });
   }
 
-  async get(id: string) {
+  async get(id: string, actor?: { id: string; permissions?: string[] }) {
     const a = await this.prisma.activity.findUnique({
       where: { id },
       include: { committee: true, program: true, history: { orderBy: { createdAt: 'desc' }, include: { changedBy: { select: { id: true, fullName: true } } } }, attachments: true },
     });
     if (!a) throw new NotFoundException('Actividade não encontrada.');
+    if (actor) await this.assertCommitteeAccess(actor, a.committeeId);
     return a;
   }
 
   async create(dto: any, actor?: { id: string; permissions?: string[] }) {
     const actorId = actor?.id;
+    await this.assertCommitteeAccess(actor, dto.committeeId);
     const canReview = !!actor?.permissions?.includes('activities.review') || !!actor?.permissions?.includes('users.manage');
     const initialReview = canReview ? 'VALIDATED' : 'SUBMITTED';
 
@@ -58,8 +81,10 @@ export class ActivitiesService {
   }
 
   async update(id: string, dto: any, actor?: { id: string; permissions?: string[] } | string) {
+    const actorObj = typeof actor === 'string' ? undefined : actor;
     const actorId = typeof actor === 'string' ? actor : actor?.id;
-    await this.get(id);
+    const existing = await this.get(id, actorObj);
+    if (dto.committeeId && dto.committeeId !== existing.committeeId) await this.assertCommitteeAccess(actorObj, dto.committeeId);
     const data: any = { ...dto };
     if (dto.plannedDate) data.plannedDate = new Date(dto.plannedDate);
     if (dto.programId === '') data.programId = null;
@@ -69,8 +94,9 @@ export class ActivitiesService {
   }
 
   async changeExecutionStatus(id: string, dto: any, actor?: { id: string; permissions?: string[] } | string) {
+    const actorObj = typeof actor === 'string' ? undefined : actor;
     const actorId = typeof actor === 'string' ? actor : actor?.id;
-    const activity = await this.get(id);
+    const activity = await this.get(id, actorObj);
     const next = dto.status as ActivityExecutionStatus;
 
     if ((next === 'REALIZED' || next === 'NOT_REALIZED') && activity.reviewStatus !== 'VALIDATED') {
@@ -112,8 +138,9 @@ export class ActivitiesService {
   }
 
   async changeReviewStatus(id: string, dto: any, actor?: { id: string; permissions?: string[] } | string) {
+    const actorObj = typeof actor === 'string' ? undefined : actor;
     const actorId = typeof actor === 'string' ? actor : actor?.id;
-    const activity = await this.get(id);
+    const activity = await this.get(id, actorObj);
     const updated = await this.prisma.activity.update({ where: { id }, data: { reviewStatus: dto.reviewStatus }, include: { committee: true, program: true } });
     await this.prisma.activityStatusHistory.create({
       data: {
@@ -125,7 +152,8 @@ export class ActivitiesService {
     return updated;
   }
 
-  async reportByCommittee(committeeId: string) {
+  async reportByCommittee(committeeId: string, actor?: { id: string; permissions?: string[] }) {
+    await this.assertCommitteeAccess(actor, committeeId);
     const activities = await this.prisma.activity.findMany({ where: { committeeId }, orderBy: { plannedDate: 'asc' } });
     return {
       planned: activities.filter((a) => a.type === 'PLANNED'),

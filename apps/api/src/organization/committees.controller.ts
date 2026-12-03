@@ -10,16 +10,16 @@ export class CommitteesController {
   constructor(private svc: OrganizationService) {}
 
   @Get() @RequirePermissions(PERMISSIONS.ORGANIZATION_VIEW)
-  list() { return this.svc.listCommittees(); }
+  list(@CurrentUser() u: AuthUser) { return this.svc.listCommittees(u); }
 
   @Get('mine') @RequirePermissions(PERMISSIONS.ORGANIZATION_VIEW)
   mine(@CurrentUser() u: AuthUser) { return this.svc.listMyCommittees(u.id); }
 
   @Get(':id') @RequirePermissions(PERMISSIONS.ORGANIZATION_VIEW)
-  get(@Param('id') id: string) { return this.svc.getCommittee(id); }
+  get(@Param('id') id: string, @CurrentUser() u: AuthUser) { return this.svc.getCommittee(id, u); }
 
   @Get(':id/workspace') @RequirePermissions(PERMISSIONS.ORGANIZATION_VIEW)
-  workspace(@Param('id') id: string) { return this.svc.getCommitteeWorkspace(id); }
+  workspace(@Param('id') id: string, @CurrentUser() u: AuthUser) { return this.svc.getCommitteeWorkspace(id, u); }
 
   @Post() @RequirePermissions(PERMISSIONS.ORGANIZATION_MANAGE)
   create(@Body() dto: CreateCommitteeDto, @CurrentUser() u: AuthUser) { return this.svc.createCommittee(dto, u.id); }
