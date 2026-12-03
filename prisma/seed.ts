@@ -48,7 +48,7 @@ const ROLE_DEFS: Array<{ code: string; name: string; description: string; perms:
     description: 'Administrador Geral de contas (Adenda v1.2). Governação, organização, supervisão de actividades e relatórios. Sem acesso operacional ao Secretariado Executivo e Tesouraria.',
     perms: [
       PERMISSIONS.USERS_MANAGE, PERMISSIONS.USERS_VIEW, PERMISSIONS.AUDIT_VIEW,
-      PERMISSIONS.MEMBERS_VIEW, PERMISSIONS.ORGANIZATION_VIEW, PERMISSIONS.ORGANIZATION_MANAGE,
+      PERMISSIONS.ORGANIZATION_VIEW, PERMISSIONS.ORGANIZATION_MANAGE,
       PERMISSIONS.REPORTS_VIEW, PERMISSIONS.STATISTICS_VIEW, PERMISSIONS.NOTIFICATIONS_VIEW,
     ],
   },
@@ -69,10 +69,9 @@ const ROLE_DEFS: Array<{ code: string; name: string; description: string; perms:
   {
     code: ROLE_CODES.VICE_DIRECTOR,
     name: 'Vice-Director',
-    description: 'Acompanhamento institucional e supervisão das comissões/classes. Sem gestão de contas e sem acesso operacional a Secretariado/Tesouraria.',
+    description: 'Acompanhamento institucional e supervisão organizacional. Sem acesso a módulos operacionais de outros perfis.',
     perms: [
-      PERMISSIONS.MEMBERS_VIEW, PERMISSIONS.ORGANIZATION_VIEW,
-      PERMISSIONS.ACTIVITIES_VIEW, PERMISSIONS.REPORTS_VIEW, PERMISSIONS.STATISTICS_VIEW, PERMISSIONS.NOTIFICATIONS_VIEW,
+      PERMISSIONS.ORGANIZATION_VIEW, PERMISSIONS.REPORTS_VIEW, PERMISSIONS.STATISTICS_VIEW, PERMISSIONS.NOTIFICATIONS_VIEW,
     ],
   },
   {
