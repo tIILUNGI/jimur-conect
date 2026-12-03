@@ -4,11 +4,24 @@
 
 :root {
   color-scheme: light;
+  --bg: #f4f7f5;
+  --surface: #ffffff;
+  --surface-muted: #f8faf9;
+  --border: #dde5df;
+  --text: #18211d;
+  --muted: #5f6f66;
+  --primary: #1f5c4d;
+  --primary-dark: #18493d;
+  --danger: #b91c1c;
 }
 
 body {
   margin: 0;
-  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-  background: #f8fafc;
-  color: #0f172a;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
 }
+
+* { box-sizing: border-box; }
+
+#root { min-height: 100vh; }
