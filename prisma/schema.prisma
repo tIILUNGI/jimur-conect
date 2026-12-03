@@ -44,6 +44,17 @@ enum ActivityReviewStatus {
   RETURNED
 }
 
+enum ActivityProgramType {
+  ANNUAL
+  SEMESTRAL
+}
+
+enum ActivityProgramStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
 enum MeetingStatus {
   SCHEDULED
   HELD
@@ -102,6 +113,7 @@ model User {
   committeeMembers        CommitteeMember[]
   leadershipAssignments   LeadershipAssignment[]
   activityStatusChanges   ActivityStatusHistory[] @relation("ActivityStatusChangedBy")
+  activityProgramsCreated ActivityProgram[]       @relation("ActivityProgramCreatedBy")
   meetingsCreated         Meeting[]            @relation("MeetingCreatedBy")
   minutesCreated          Minutes[]            @relation("MinutesCreatedBy")
   correspondenceCreated   Correspondence[]     @relation("CorrespondenceCreatedBy")
@@ -342,9 +354,28 @@ model MemberEvent {
   @@index([memberId])
 }
 
+model ActivityProgram {
+  id          String                @id @default(cuid())
+  title       String
+  type        ActivityProgramType
+  year        Int
+  semester    Int?                  // 1 or 2 when SEMESTRAL
+  description String?
+  status      ActivityProgramStatus @default(DRAFT)
+  createdById String?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+
+  createdBy  User?      @relation("ActivityProgramCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  activities Activity[]
+
+  @@index([year, type])
+}
+
 model Activity {
   id                    String                  @id @default(cuid())
   committeeId           String
+  programId             String?
   title                 String
   type                  ActivityType
   description           String?
@@ -366,11 +397,13 @@ model Activity {
   createdAt             DateTime                @default(now())
   updatedAt             DateTime                @updatedAt
 
-  committee Committee               @relation(fields: [committeeId], references: [id], onDelete: Cascade)
-  history   ActivityStatusHistory[]
+  committee   Committee               @relation(fields: [committeeId], references: [id], onDelete: Cascade)
+  program     ActivityProgram?        @relation(fields: [programId], references: [id], onDelete: SetNull)
+  history     ActivityStatusHistory[]
   attachments ActivityAttachment[]
 
   @@index([committeeId])
+  @@index([programId])
   @@index([executionStatus])
   @@index([plannedDate])
 }

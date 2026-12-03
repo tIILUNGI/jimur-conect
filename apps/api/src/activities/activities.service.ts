@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { ActivityExecutionStatus } from '@prisma/client';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -7,27 +7,32 @@ import { AuditService } from '../audit/audit.service';
 export class ActivitiesService {
   constructor(private prisma: PrismaService, private audit: AuditService) {}
 
-  list(committeeId?: string) {
+  list(committeeId?: string, programId?: string) {
     return this.prisma.activity.findMany({
-      where: committeeId ? { committeeId } : undefined,
+      where: { ...(committeeId ? { committeeId } : {}), ...(programId ? { programId } : {}) },
       orderBy: [{ plannedDate: 'desc' }, { createdAt: 'desc' }],
-      include: { committee: { select: { id: true, name: true } } },
+      include: { committee: { select: { id: true, name: true } }, program: { select: { id: true, title: true, type: true, year: true, semester: true } } },
     });
   }
 
   async get(id: string) {
     const a = await this.prisma.activity.findUnique({
       where: { id },
-      include: { committee: true, history: { orderBy: { createdAt: 'desc' }, include: { changedBy: { select: { id: true, fullName: true } } } }, attachments: true },
+      include: { committee: true, program: true, history: { orderBy: { createdAt: 'desc' }, include: { changedBy: { select: { id: true, fullName: true } } } }, attachments: true },
     });
     if (!a) throw new NotFoundException('Actividade não encontrada.');
     return a;
   }
 
-  async create(dto: any, actorId?: string) {
+  async create(dto: any, actor?: { id: string; permissions?: string[] }) {
+    const actorId = actor?.id;
+    const canReview = !!actor?.permissions?.includes('activities.review') || !!actor?.permissions?.includes('users.manage');
+    const initialReview = canReview ? 'VALIDATED' : 'SUBMITTED';
+
     const activity = await this.prisma.activity.create({
       data: {
         committeeId: dto.committeeId,
+        programId: dto.programId || null,
         title: dto.title,
         type: dto.type,
         description: dto.description,
@@ -39,31 +44,38 @@ export class ActivitiesService {
         preacher: dto.preacher,
         responsible: dto.responsible,
         observations: dto.observations,
-        executionStatus: 'PENDING', // obrigatório
-        reviewStatus: 'DRAFT',
+        executionStatus: 'PENDING',
+        reviewStatus: initialReview,
         createdBy: actorId,
       },
-      include: { committee: true },
+      include: { committee: true, program: true },
     });
     await this.prisma.activityStatusHistory.create({
-      data: { activityId: activity.id, previousStatus: null, newStatus: 'PENDING', previousReview: null, newReview: 'DRAFT', changedById: actorId, reason: 'Criação da actividade' },
+      data: { activityId: activity.id, previousStatus: null, newStatus: 'PENDING', previousReview: null, newReview: initialReview, changedById: actorId, reason: canReview ? 'Criação/aprovação da actividade' : 'Criação da actividade - pendente de aprovação' },
     });
-    await this.audit.log({ actorUserId: actorId, action: 'ACTIVITY_CREATED', entityType: 'Activity', entityId: activity.id, metadata: { committeeId: dto.committeeId } });
+    await this.audit.log({ actorUserId: actorId, action: 'ACTIVITY_CREATED', entityType: 'Activity', entityId: activity.id, metadata: { committeeId: dto.committeeId, reviewStatus: initialReview } });
     return activity;
   }
 
-  async update(id: string, dto: any, actorId?: string) {
-    const existing = await this.get(id);
+  async update(id: string, dto: any, actor?: { id: string; permissions?: string[] } | string) {
+    const actorId = typeof actor === 'string' ? actor : actor?.id;
+    await this.get(id);
     const data: any = { ...dto };
     if (dto.plannedDate) data.plannedDate = new Date(dto.plannedDate);
-    const a = await this.prisma.activity.update({ where: { id }, data, include: { committee: true } });
+    if (dto.programId === '') data.programId = null;
+    const a = await this.prisma.activity.update({ where: { id }, data, include: { committee: true, program: true } });
     await this.audit.log({ actorUserId: actorId, action: 'ACTIVITY_UPDATED', entityType: 'Activity', entityId: id });
     return a;
   }
 
-  async changeExecutionStatus(id: string, dto: any, actorId?: string) {
+  async changeExecutionStatus(id: string, dto: any, actor?: { id: string; permissions?: string[] } | string) {
+    const actorId = typeof actor === 'string' ? actor : actor?.id;
     const activity = await this.get(id);
     const next = dto.status as ActivityExecutionStatus;
+
+    if ((next === 'REALIZED' || next === 'NOT_REALIZED') && activity.reviewStatus !== 'VALIDATED') {
+      throw new BadRequestException('A actividade deve ser aprovada pelo Secretário Executivo antes de ser marcada como realizada ou não realizada.');
+    }
 
     if (next === 'REALIZED') {
       if (!dto.effectiveDate) throw new BadRequestException('Data efectiva é obrigatória para actividade realizada.');
@@ -99,9 +111,10 @@ export class ActivitiesService {
     return updated;
   }
 
-  async changeReviewStatus(id: string, dto: any, actorId?: string) {
+  async changeReviewStatus(id: string, dto: any, actor?: { id: string; permissions?: string[] } | string) {
+    const actorId = typeof actor === 'string' ? actor : actor?.id;
     const activity = await this.get(id);
-    const updated = await this.prisma.activity.update({ where: { id }, data: { reviewStatus: dto.reviewStatus }, include: { committee: true } });
+    const updated = await this.prisma.activity.update({ where: { id }, data: { reviewStatus: dto.reviewStatus }, include: { committee: true, program: true } });
     await this.prisma.activityStatusHistory.create({
       data: {
         activityId: id, previousStatus: activity.executionStatus, newStatus: activity.executionStatus,
@@ -120,5 +133,36 @@ export class ActivitiesService {
       notRealized: activities.filter((a) => a.executionStatus === 'NOT_REALIZED'),
       additional: activities.filter((a) => a.type === 'ADDITIONAL'),
     };
+  }
+
+  // Programs
+  listPrograms() {
+    return this.prisma.activityProgram.findMany({
+      orderBy: [{ year: 'desc' }, { createdAt: 'desc' }],
+      include: { createdBy: { select: { id: true, fullName: true } }, _count: { select: { activities: true } } },
+    });
+  }
+
+  async createProgram(dto: any, actor?: { id: string }) {
+    if (dto.type === 'SEMESTRAL' && !dto.semester) throw new BadRequestException('Semestre é obrigatório para programa semestral.');
+    const p = await this.prisma.activityProgram.create({
+      data: {
+        title: dto.title, type: dto.type, year: dto.year, semester: dto.type === 'SEMESTRAL' ? dto.semester : null,
+        description: dto.description, status: dto.status || 'DRAFT', createdById: actor?.id,
+      },
+    });
+    await this.audit.log({ actorUserId: actor?.id, action: 'ACTIVITY_PROGRAM_CREATED', entityType: 'ActivityProgram', entityId: p.id });
+    return p;
+  }
+
+  async updateProgram(id: string, dto: any, actor?: { id: string }) {
+    const existing = await this.prisma.activityProgram.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Programa não encontrado.');
+    const data: any = { ...dto };
+    if (dto.type === 'ANNUAL') data.semester = null;
+    if (dto.type === 'SEMESTRAL' && dto.semester === undefined && !existing.semester) throw new BadRequestException('Semestre é obrigatório para programa semestral.');
+    const p = await this.prisma.activityProgram.update({ where: { id }, data });
+    await this.audit.log({ actorUserId: actor?.id, action: 'ACTIVITY_PROGRAM_UPDATED', entityType: 'ActivityProgram', entityId: id });
+    return p;
   }
 }

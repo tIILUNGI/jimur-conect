@@ -1,8 +1,9 @@
 import { IsDateString, IsEnum, IsInt, IsOptional, IsString, Max, Min, MinLength } from 'class-validator';
-import { ActivityType, ActivityExecutionStatus, ActivityReviewStatus } from '@prisma/client';
+import { ActivityType, ActivityExecutionStatus, ActivityReviewStatus, ActivityProgramType, ActivityProgramStatus } from '@prisma/client';
 
 export class CreateActivityDto {
   @IsString() committeeId!: string;
+  @IsOptional() @IsString() programId?: string;
   @IsString() @MinLength(2) title!: string;
   @IsEnum(ActivityType) type!: ActivityType;
   @IsOptional() @IsString() description?: string;
@@ -17,6 +18,7 @@ export class CreateActivityDto {
 }
 
 export class UpdateActivityDto {
+  @IsOptional() @IsString() programId?: string;
   @IsOptional() @IsString() @MinLength(2) title?: string;
   @IsOptional() @IsEnum(ActivityType) type?: ActivityType;
   @IsOptional() @IsString() description?: string;
@@ -41,4 +43,22 @@ export class ChangeExecutionStatusDto {
 export class ChangeReviewStatusDto {
   @IsEnum(ActivityReviewStatus) reviewStatus!: ActivityReviewStatus;
   @IsOptional() @IsString() reason?: string;
+}
+
+export class CreateActivityProgramDto {
+  @IsString() @MinLength(2) title!: string;
+  @IsEnum(ActivityProgramType) type!: ActivityProgramType;
+  @IsInt() @Min(2000) @Max(2100) year!: number;
+  @IsOptional() @IsInt() @Min(1) @Max(2) semester?: number;
+  @IsOptional() @IsString() description?: string;
+  @IsOptional() @IsEnum(ActivityProgramStatus) status?: ActivityProgramStatus;
+}
+
+export class UpdateActivityProgramDto {
+  @IsOptional() @IsString() @MinLength(2) title?: string;
+  @IsOptional() @IsEnum(ActivityProgramType) type?: ActivityProgramType;
+  @IsOptional() @IsInt() @Min(2000) @Max(2100) year?: number;
+  @IsOptional() @IsInt() @Min(1) @Max(2) semester?: number;
+  @IsOptional() @IsString() description?: string;
+  @IsOptional() @IsEnum(ActivityProgramStatus) status?: ActivityProgramStatus;
 }
