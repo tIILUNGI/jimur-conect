@@ -157,12 +157,12 @@ export function LandingPage() {
     <div className="landing">
       <div className="landing-topbar">
         JIMUR · JUVENTUDE DA IGREJA METODISTA UNIDA DE REDENTOR{' '}
-        <a href="#programas">Conheça a nossa programação <ArrowRight size={13} /></a>
+         <a href="#programas">Planeie, organize e sirva melhor <ArrowRight size={13} /></a>
       </div>
 
       <header className={`landing-header${scrolled ? ' is-scrolled' : ''}`}>
         <a href="#" className="brand">
-          <img src="/images/logo-jimur-transparent.png" alt="JIMUR Redentor" />
+             <img src="/images/logo-jimur.svg" alt="JIMUR CONECT" />
         </a>
         <button className="landing-menu" onClick={() => setMenu(!menu)} aria-label="Abrir menu">
           {menu ? <X /> : <Menu />}
@@ -406,7 +406,7 @@ export function LandingPage() {
       <footer className="landing-footer">
         <div className="footer-brand">
           <a className="brand" href="#">
-            <img src="/images/logo-jimur-transparent.png" alt="JIMUR Redentor" />
+             <img src="/images/logo-jimur.svg" alt="JIMUR CONECT" />
           </a>
           <p>Juventude da Igreja Metodista Unida de Redentor.</p>
         </div>

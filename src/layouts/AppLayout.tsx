@@ -259,14 +259,10 @@ export function AppLayout() {
 
   const renderSidebar = (mobile = false) => (
     <>
-      <div className="flex items-center gap-3 px-5 pb-5 pt-6">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white p-1.5 shadow-lg shadow-black/40">
-          <img src="/images/favicon-emblem.png" alt="JIMUR" className="h-full w-full object-contain" />
-        </div>
-        <div className="min-w-0">
-          <div className="truncate text-[15px] font-bold tracking-tight text-white">JIMUR <span className="text-[#f2c94c]">CONECT</span></div>
-          <div className="text-[9px] font-semibold uppercase tracking-[0.24em] text-emerald-200/45">Intranet oficial</div>
-        </div>
+       <div className="flex items-center gap-3 px-5 pb-5 pt-6">
+         <div className="flex h-14 min-w-0 flex-1 items-center justify-center rounded-2xl bg-white px-3 py-2 shadow-lg shadow-black/40">
+           <img src="/images/logo-jimur.svg" alt="JIMUR CONECT" className="h-full w-full object-contain" />
+         </div>
         {mobile && (
           <button onClick={() => setOpen(false)} className="ml-auto rounded-lg p-2 text-emerald-100/60 hover:bg-white/10 hover:text-white" aria-label="Fechar menu"><X size={18} /></button>
         )}
