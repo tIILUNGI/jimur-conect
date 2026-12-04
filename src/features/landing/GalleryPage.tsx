@@ -9,7 +9,7 @@ export function GalleryPage() {
   return <div className="public-gallery">
     <header className="public-gallery-header">
       <Link to="/" className="gallery-back"><ArrowLeft size={17} /> Voltar à página inicial</Link>
-       <img src="/images/logo-jimur.svg" alt="JIMUR CONECT" />
+       <img src="/images/logo-jimur-transparent.png" alt="JIMUR Redentor" />
       <span>Galeria JIMUR</span>
     </header>
     <main className="public-gallery-main">

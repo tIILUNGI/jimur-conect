@@ -162,7 +162,7 @@ export function LandingPage() {
 
       <header className={`landing-header${scrolled ? ' is-scrolled' : ''}`}>
         <a href="#" className="brand">
-             <img src="/images/logo-jimur.svg" alt="JIMUR CONECT" />
+             <img src="/images/logo-jimur-transparent.png" alt="JIMUR Redentor" />
         </a>
         <button className="landing-menu" onClick={() => setMenu(!menu)} aria-label="Abrir menu">
           {menu ? <X /> : <Menu />}
@@ -406,7 +406,7 @@ export function LandingPage() {
       <footer className="landing-footer">
         <div className="footer-brand">
           <a className="brand" href="#">
-             <img src="/images/logo-jimur.svg" alt="JIMUR CONECT" />
+             <img src="/images/logo-jimur-transparent.png" alt="JIMUR Redentor" />
           </a>
           <p>Juventude da Igreja Metodista Unida de Redentor.</p>
         </div>
