@@ -174,4 +174,23 @@ export class OrganizationService {
     await this.audit.log({ actorUserId: actorId, action: 'COMMITTEE_MEMBER_REMOVED', entityType: 'CommitteeMember', entityId: memberId, metadata: { committeeId } });
     return { ok: true };
   }
+
+  async createCommitteeReport(committeeId: string, dto: any, actor?: { id: string; permissions?: string[] }) {
+    await this.assertCommitteeAccess(actor, committeeId);
+    const report = await this.prisma.report.create({
+      data: {
+        committeeId,
+        title: dto.title,
+        type: dto.type || 'SEMESTRAL',
+        periodStart: dto.periodStart ? new Date(dto.periodStart) : null,
+        periodEnd: dto.periodEnd ? new Date(dto.periodEnd) : null,
+        status: 'SUBMITTED',
+        content: dto.content || {},
+        createdById: actor?.id,
+      },
+      include: { committee: true, createdBy: { select: { id: true, fullName: true } } },
+    });
+    await this.audit.log({ actorUserId: actor?.id, action: 'COMMITTEE_REPORT_SUBMITTED', entityType: 'Report', entityId: report.id, metadata: { committeeId } });
+    return report;
+  }
 }

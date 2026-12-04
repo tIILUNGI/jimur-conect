@@ -113,6 +113,8 @@ model User {
   committeeMembers        CommitteeMember[]
   leadershipAssignments   LeadershipAssignment[]
   activityStatusChanges   ActivityStatusHistory[] @relation("ActivityStatusChangedBy")
+  tasksAssigned           CommitteeTask[]        @relation("TaskAssignee")
+  tasksCreated            CommitteeTask[]        @relation("TaskCreator")
   activityProgramsCreated ActivityProgram[]       @relation("ActivityProgramCreatedBy")
   meetingsCreated         Meeting[]            @relation("MeetingCreatedBy")
   minutesCreated          Minutes[]            @relation("MinutesCreatedBy")
@@ -121,6 +123,9 @@ model User {
   quotaPaymentsCreated    QuotaPayment[]       @relation("QuotaCreatedBy")
   notifications           Notification[]
   reportsCreated          Report[]             @relation("ReportCreatedBy")
+  committeeMeetingsCreated CommitteeMeeting[]  @relation("CommitteeMeetingCreatedBy")
+  committeeDocuments      CommitteeDocument[]  @relation("CommitteeDocumentUploadedBy")
+  committeeMessages       CommitteeMessage[]   @relation("CommitteeMessageAuthor")
   storedFilesUploaded     StoredFile[]         @relation("StoredFileUploadedBy")
 
   @@index([status])
@@ -261,6 +266,11 @@ model Committee {
   members     CommitteeMember[]
   activities  Activity[]
   reports     Report[]
+  tasks       CommitteeTask[]
+  committeeMeetings CommitteeMeeting[]
+  resourceRequests  CommitteeResourceRequest[]
+  documents         CommitteeDocument[]
+  messages          CommitteeMessage[]
 }
 
 model CommitteeMember {
@@ -404,11 +414,125 @@ model Activity {
   program     ActivityProgram?        @relation(fields: [programId], references: [id], onDelete: SetNull)
   history     ActivityStatusHistory[]
   attachments ActivityAttachment[]
+  tasks       CommitteeTask[]
 
   @@index([committeeId])
   @@index([programId])
   @@index([executionStatus])
   @@index([plannedDate])
+}
+
+enum CommitteeTaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+  OVERDUE
+  CANCELLED
+}
+
+enum CommitteeTaskPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+model CommitteeTask {
+  id                String                @id @default(cuid())
+  committeeId       String
+  activityId        String?
+  title             String
+  description       String?
+  assigneeId        String?
+  dueDate           DateTime?
+  priority          CommitteeTaskPriority @default(NORMAL)
+  status            CommitteeTaskStatus   @default(TODO)
+  difficulty        String?
+  cancellationReason String?
+  createdById       String?
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+
+  committee Committee @relation(fields: [committeeId], references: [id], onDelete: Cascade)
+  activity  Activity? @relation(fields: [activityId], references: [id], onDelete: SetNull)
+  assignee  User?     @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdBy User?     @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([committeeId, status])
+  @@index([activityId])
+  @@index([dueDate])
+}
+
+model CommitteeMeeting {
+  id          String   @id @default(cuid())
+  committeeId String
+  title       String
+  date        DateTime
+  location    String?
+  agenda      String?
+  minutes     String?
+  decisions   String?
+  status      String   @default("SCHEDULED")
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  committee Committee @relation(fields: [committeeId], references: [id], onDelete: Cascade)
+  createdBy User? @relation("CommitteeMeetingCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([committeeId, date])
+}
+
+model CommitteeResourceRequest {
+  id            String   @id @default(cuid())
+  committeeId   String
+  title         String
+  description   String?
+  estimatedCost Decimal? @db.Decimal(14, 2)
+  status        String   @default("SUBMITTED")
+  decisionNotes String?
+  createdById   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  committee Committee @relation(fields: [committeeId], references: [id], onDelete: Cascade)
+
+  @@index([committeeId, status])
+}
+
+model CommitteeDocument {
+  id          String   @id @default(cuid())
+  committeeId String
+  title       String
+  category    String
+  year        Int?
+  semester    Int?
+  activityId  String?
+  filePath    String?
+  notes       String?
+  uploadedById String?
+  createdAt   DateTime @default(now())
+
+  committee Committee @relation(fields: [committeeId], references: [id], onDelete: Cascade)
+  uploadedBy User? @relation("CommitteeDocumentUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([committeeId, category])
+  @@index([year, semester])
+}
+
+model CommitteeMessage {
+  id          String   @id @default(cuid())
+  committeeId String
+  subject     String
+  content     String
+  kind        String   @default("INTERNAL")
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  committee Committee @relation(fields: [committeeId], references: [id], onDelete: Cascade)
+  createdBy User? @relation("CommitteeMessageAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([committeeId, createdAt])
 }
 
 model ActivityStatusHistory {

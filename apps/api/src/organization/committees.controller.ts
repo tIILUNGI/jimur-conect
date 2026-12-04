@@ -35,4 +35,7 @@ export class CommitteesController {
 
   @Delete(':id/members/:memberId') @RequirePermissions(PERMISSIONS.ORGANIZATION_MANAGE)
   removeMember(@Param('id') id: string, @Param('memberId') memberId: string, @CurrentUser() u: AuthUser) { return this.svc.removeCommitteeMember(id, memberId, u.id); }
+
+  @Post(':id/reports') @RequirePermissions(PERMISSIONS.REPORTS_VIEW)
+  submitReport(@Param('id') id: string, @Body() dto: any, @CurrentUser() u: AuthUser) { return this.svc.createCommitteeReport(id, dto, u); }
 }
