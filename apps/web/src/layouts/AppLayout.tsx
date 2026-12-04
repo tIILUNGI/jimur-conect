@@ -232,7 +232,7 @@ export function AppLayout() {
 
   const Sidebar = ({ mobile = false }: { mobile?: boolean }) => (
     <>
-      <div className="flex items-center gap-3 px-4 pb-4 pt-5">
+      <div className="flex items-center gap-3 px-5 pb-5 pt-6">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white p-1.5 shadow-lg shadow-black/40">
           <img src="/images/favicon-emblem.png" alt="JIMUR" className="h-full w-full object-contain" />
         </div>
@@ -244,7 +244,6 @@ export function AppLayout() {
           <button onClick={() => setOpen(false)} className="ml-auto rounded-lg p-2 text-emerald-100/60 hover:bg-white/10 hover:text-white" aria-label="Fechar menu"><X size={18} /></button>
         )}
       </div>
-      <div className="mx-4 h-px bg-white/[0.07]" />
       <NavList mobile={mobile} />
       <div className="p-3">
         <div className="rounded-2xl border border-white/[0.07] bg-white/[0.035] p-3">
@@ -265,12 +264,12 @@ export function AppLayout() {
   );
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] lg:grid lg:grid-cols-[272px_1fr]">
-      <aside className="sticky top-0 hidden h-screen flex-col overflow-hidden border-r border-white/[0.05] bg-[#0a1712] lg:flex"><Sidebar /></aside>
+    <div className="min-h-screen bg-[var(--bg)] lg:grid lg:grid-cols-[280px_1fr]">
+      <aside className="sticky top-0 hidden h-screen flex-col overflow-hidden bg-[#0a1712] lg:flex lg:rounded-r-[28px] shadow-[8px_0_32px_rgba(0,0,0,0.10)]"><Sidebar /></aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <aside className="absolute left-0 top-0 flex h-full w-[290px] flex-col bg-[#0a1712] shadow-2xl"><Sidebar mobile /></aside>
+          <aside className="absolute left-0 top-0 flex h-full w-[290px] flex-col overflow-hidden bg-[#0a1712] rounded-r-[28px] shadow-2xl"><Sidebar mobile /></aside>
         </div>
       )}
       <div className="min-w-0">
