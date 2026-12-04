@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Users, Building2, ClipboardList, CheckCircle2, Clock3, CalendarDays,
-  FileText, BarChart3, Bell, ArrowRight,
+  FileText, BarChart3, ArrowRight, Activity,
 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useAuth } from '../authentication/AuthContext';
-import { ModuleHeader } from '../../components/ui/ModuleHeader';
 import { Panel } from '../../components/ui/Panel';
 import { StatCard } from '../../components/ui/StatCard';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -58,13 +57,35 @@ export function SecretaryDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <ModuleHeader
-        icon={FileText}
-        eyebrow="Secretariado Executivo"
-        title={`${greeting}${firstName ? `, ${firstName}` : ''}`}
-        subtitle="Painel administrativo da JIMUR: membros, estrutura, reuniões, actividades, estatística e relatórios."
-        meta={<><span className="inline-flex items-center gap-1.5"><Users size={12} /> {members.length} membros</span><span className="inline-flex items-center gap-1.5"><Bell size={12} /> Acompanhamento administrativo</span></>}
-      />
+      <section className="relative overflow-hidden rounded-3xl border border-[#123e32]/20 bg-gradient-to-br from-[#0a1712] via-[#123e32] to-[#176b55] p-6 text-white shadow-[0_24px_60px_rgba(10,23,18,0.22)] sm:p-7">
+        <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#f2c94c]/15 blur-3xl" />
+        <div className="absolute -bottom-16 left-1/3 h-48 w-48 rounded-full bg-emerald-300/10 blur-3xl" />
+        <div className="relative flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+          <div className="max-w-3xl">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#f2c94c]">
+              <Activity size={12} /> Secretariado Executivo · JIMUR
+            </p>
+            <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-[32px]">{greeting}{firstName ? `, ${firstName}` : ''}.</h1>
+            <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-white/75">
+              Gestão administrativa, documental e organizacional da JIMUR — com acompanhamento dos membros, reuniões, actividades, estatística e relatórios.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/50">Membros</p>
+              <p className="mt-1 text-lg font-bold text-[#f2c94c]">{members.length}</p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/50">Execução</p>
+              <p className="mt-1 text-lg font-bold text-white">{activities.length ? Math.round((realized / activities.length) * 100) : 0}%</p>
+            </div>
+            <div className="col-span-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 sm:col-span-1">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/50">Relatórios</p>
+              <p className="mt-1 text-lg font-bold text-white">{pendingReports} pendentes</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard to="/app/membros" label="Membros registados" value={members.length} hint={`${activeMembers} activos · ${inactiveMembers} inactivos · ${transferredMembers} transferidos`} icon={Users} tone="emerald" loading={loading} />
