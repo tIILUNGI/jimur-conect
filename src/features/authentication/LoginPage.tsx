@@ -60,8 +60,9 @@ export function LoginPage() {
             <p>Gestão interna da Juventude Metodista Unida de Redentor.</p>
           </div>
 
-          <div className="relative z-10 rounded-3xl border border-white/10 bg-white/95 p-7 shadow-[0_20px_60px_rgba(0,0,0,0.15)] backdrop-blur-xl sm:p-9 lg:border-[var(--border)] lg:shadow-[var(--shadow-lg)]">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900">Bem-vindo de volta</h2>
+           <div className="relative z-10 rounded-3xl border border-white/10 bg-white/95 p-7 shadow-[0_20px_60px_rgba(0,0,0,0.15)] backdrop-blur-xl sm:p-9 lg:border-[var(--border)] lg:shadow-[var(--shadow-lg)]">
+             <img className="login-institutional-logo" src="/images/Logótipo JIMUR CONECT Institucional.png" alt="JIMUR CONECT — Sistema Integrado de Gestão" />
+             <h2 className="text-2xl font-bold tracking-tight text-slate-900">Bem-vindo de volta</h2>
             <p className="mt-1.5 text-sm text-slate-500">Introduza as suas credenciais para aceder à plataforma.</p>
 
             <form onSubmit={onSubmit} className="mt-7 space-y-5">
