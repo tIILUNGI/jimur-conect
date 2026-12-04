@@ -264,15 +264,15 @@ export function AppLayout() {
   );
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] lg:grid lg:grid-cols-[280px_1fr]">
-      <aside className="sticky top-0 hidden h-screen flex-col overflow-hidden bg-[#0a1712] lg:flex lg:rounded-r-[28px] shadow-[8px_0_32px_rgba(0,0,0,0.10)]"><Sidebar /></aside>
+    <div className="min-h-screen bg-[var(--bg)] lg:grid lg:grid-cols-[280px_1fr] lg:bg-[#0a1712]">
+      <aside className="sticky top-0 hidden h-screen flex-col overflow-hidden bg-[#0a1712] lg:flex"><Sidebar /></aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <aside className="absolute left-0 top-0 flex h-full w-[290px] flex-col overflow-hidden bg-[#0a1712] rounded-r-[28px] shadow-2xl"><Sidebar mobile /></aside>
         </div>
       )}
-      <div className="min-w-0 bg-[var(--bg)] lg:rounded-tl-[28px]">
+      <div className="min-w-0 bg-[var(--bg)] lg:rounded-tl-[28px] lg:rounded-br-[28px]">
         <header className="sticky top-0 z-30 border-b border-[var(--border)]/80 bg-white/85 backdrop-blur-xl lg:rounded-tl-[28px]">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button onClick={() => setOpen(true)} className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Abrir menu"><Menu size={20} /></button>
