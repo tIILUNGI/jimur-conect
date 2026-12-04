@@ -1,4 +1,15 @@
-# JIMUR CONECT
+# JIMUR CONECT — Frontend
+
+Frontend da plataforma JIMUR CONECT, incluindo a landing page pública, autenticação e painéis administrativos.
+
+## Desenvolvimento
+
+```bash
+pnpm install
+pnpm dev
+```
+
+O frontend espera a API em `/api/v1`, configurada pelo proxy do Vite.
 
 Caderno técnico e operacional do **JIMUR CONECT** — sistema privado de gestão organizacional da **JIMUR (Juventude da Igreja Metodista Unida de Redentor)**.
 
