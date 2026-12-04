@@ -5,7 +5,7 @@ import {
   ClipboardList, FileText, Megaphone, Gavel, Wallet, PieChart, Package,
   BarChart3, FileBarChart, FolderOpen, History, Lock, Settings, UserCircle,
   LogOut, Menu, X, Search, ChevronRight, Command, type LucideIcon,
-  GraduationCap, Repeat2, Receipt,
+  GraduationCap, Repeat2, Receipt, Landmark, BadgeDollarSign, FileCheck2,
   HandCoins, ArrowLeftRight,
 } from 'lucide-react';
 import { useAuth } from '../features/authentication/AuthContext';
@@ -74,6 +74,7 @@ function secretaryGroups(): Array<{ label: string; items: NavItem[] }> {
     ]},
     { label: 'Secretariado', items: [
       { to: '/app/reunioes', label: 'Reuniões e actas', short: 'Reuniões', icon: FileText, permission: 'secretariat.view' },
+      { to: '/app/secretariado/gestao', label: 'Gestão do secretariado', short: 'Gestão', icon: FolderOpen, permission: 'secretariat.view' },
       { to: '/app/comunicacao', label: 'Correspondência', short: 'Correspondência', icon: Megaphone, permission: 'secretariat.view' },
       { to: '/app/documentos', label: 'Arquivo documental', short: 'Arquivo', icon: FolderOpen, permission: 'secretariat.view' },
     ]},
@@ -131,6 +132,9 @@ function treasurerGroups(): Array<{ label: string; items: NavItem[] }> {
     { label: 'Tesouraria', items: [
       { to: '/app/tesouraria', label: 'Movimentos (Receitas/Despesas)', short: 'Movimentos', icon: ArrowLeftRight, permission: 'finance.view', end: true },
       { to: '/app/tesouraria/quotas', label: 'Quotas dos membros', short: 'Quotas', icon: HandCoins, permission: 'finance.view' },
+      { to: '/app/tesouraria/fundos', label: 'Fundos e depósitos', short: 'Fundos', icon: Landmark, permission: 'finance.view' },
+      { to: '/app/tesouraria/campanhas', label: 'Campanhas', short: 'Campanhas', icon: BadgeDollarSign, permission: 'finance.view' },
+      { to: '/app/tesouraria/solicitacoes', label: 'Solicitações de pagamento', short: 'Solicitações', icon: FileCheck2, permission: 'finance.view' },
       { to: '/app/orcamento', label: 'Orçamento', short: 'Orçamento', icon: PieChart, permission: 'finance.view' },
     ]},
     { label: 'Contas e documentos', items: [

@@ -35,6 +35,11 @@ import { ClassesOverviewPage } from '../features/vice-director/ClassesOverviewPa
 import { QuotasPage } from '../features/treasury/QuotasPage';
 import { ReceiptsPage } from '../features/treasury/ReceiptsPage';
 import { AccountabilityPage } from '../features/treasury/AccountabilityPage';
+import { FundsPage } from '../features/treasury/FundsPage';
+import { CampaignsPage } from '../features/treasury/CampaignsPage';
+import { PaymentRequestsPage } from '../features/treasury/PaymentRequestsPage';
+import { SecretariatPage } from '../features/secretariat/SecretariatPage';
+import { PlaceholderPage } from '../components/ui/PlaceholderPage';
 
 export function App() {
   return (
@@ -56,7 +61,8 @@ export function App() {
             <Route path="comissoes/:id" element={<CommitteeWorkspacePage />} />
             <Route path="actividades" element={<ActivitiesPage />} />
             <Route path="planos" element={<ActivitiesPage />} />
-            <Route path="reunioes" element={<MeetingsPage />} />
+             <Route path="reunioes" element={<MeetingsPage />} />
+             <Route path="secretariado/gestao" element={<SecretariatPage />} />
             <Route path="comunicacao" element={<CommunicationPage />} />
             <Route path="decisoes" element={<DecisionsPage />} />
             <Route path="recomendacoes" element={<RecommendationsPage />} />
@@ -68,7 +74,10 @@ export function App() {
             <Route path="tesouraria/despesas" element={<Navigate to="/app/tesouraria?tipo=EXPENSE" replace />} />
             <Route path="tesouraria/caixa" element={<Navigate to="/app/tesouraria" replace />} />
             <Route path="tesouraria/fundos" element={<Navigate to="/app/tesouraria" replace />} />
-            <Route path="tesouraria/quotas" element={<QuotasPage />} />
+             <Route path="tesouraria/quotas" element={<QuotasPage />} />
+             <Route path="tesouraria/fundos" element={<FundsPage />} />
+             <Route path="tesouraria/campanhas" element={<CampaignsPage />} />
+             <Route path="tesouraria/solicitacoes" element={<PaymentRequestsPage />} />
             <Route path="tesouraria/historico-pagamentos" element={<Navigate to="/app/tesouraria" replace />} />
             <Route path="tesouraria/campanhas" element={<Navigate to="/app/tesouraria" replace />} />
             <Route path="tesouraria/solicitacoes" element={<Navigate to="/app/tesouraria" replace />} />
@@ -91,7 +100,8 @@ export function App() {
             <Route path="auditoria" element={<AuditPage />} />
             <Route path="seguranca" element={<SecurityPage />} />
             <Route path="definicoes" element={<SettingsPage />} />
-            <Route path="perfil" element={<ProfilePage />} />
+             <Route path="perfil" element={<ProfilePage />} />
+             <Route path="modulos-em-implementacao" element={<PlaceholderPage title="Módulos em implementação" description="Área de acompanhamento dos módulos ainda em integração com a API." />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
