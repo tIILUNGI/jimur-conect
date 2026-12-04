@@ -69,19 +69,16 @@ function viceDirectorGroups(): Array<{ label: string; items: NavItem[] }> {
     { label: 'Acompanhamento', items: [
       { to: '/app/secretarias', label: 'Secretarias e comissões', short: 'Secretarias', icon: Network, permission: 'organization.view' },
       { to: '/app/classes', label: 'Classes locais', short: 'Classes', icon: GraduationCap, permission: 'organization.view' },
-      { to: '/app/actividades', label: 'Actividades', short: 'Actividades', icon: ClipboardList, permission: 'activities.view' },
-      { to: '/app/planos', label: 'Planos de trabalho', short: 'Planos', icon: ListChecks, permission: 'activities.view' },
+      { to: '/app/actividades', label: 'Actividades e planos', short: 'Actividades', icon: ClipboardList, permission: 'activities.view' },
     ]},
     { label: 'Supervisão', items: [
-      { to: '/app/relatorios', label: 'Relatórios das secretarias', short: 'Relatórios', icon: FileBarChart, permission: 'reports.view' },
-      { to: '/app/relatorios-classes', label: 'Relatórios das classes', short: 'Rel. classes', icon: FileText, permission: 'reports.view' },
+      { to: '/app/relatorios', label: 'Relatórios', short: 'Relatórios', icon: FileBarChart, permission: 'reports.view' },
       { to: '/app/recomendacoes', label: 'Recomendações', short: 'Recomendações', icon: Megaphone, permission: 'organization.view' },
       { to: '/app/decisoes', label: 'Decisões e orientações', short: 'Decisões', icon: Gavel, permission: 'secretariat.view' },
     ]},
     { label: 'Direcção', items: [
       { to: '/app/reunioes', label: 'Reuniões', short: 'Reuniões', icon: FileText, permission: 'secretariat.view' },
       { to: '/app/substituicao', label: 'Substituição do Director', short: 'Substituição', icon: Repeat2, permission: 'organization.view' },
-      { to: '/app/historico-direccao', label: 'Histórico de exercício', short: 'Histórico', icon: History, permission: 'organization.view' },
     ]},
     { label: 'Pessoal', items: [
       { to: '/app/perfil', label: 'Meu perfil', short: 'Perfil', icon: UserCircle },

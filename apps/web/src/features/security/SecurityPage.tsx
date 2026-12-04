@@ -15,6 +15,7 @@ import { formatDateTime } from '../../lib/format';
 
 export function SecurityPage() {
   const { user } = useAuth();
+  const canManageUsers = !!user?.permissions.includes('users.view');
   const [me, setMe] = useState<any>(null);
   const [accounts, setAccounts] = useState<any[]>([]);
   const [logs, setLogs] = useState<any[]>([]);
@@ -112,6 +113,7 @@ export function SecurityPage() {
         </Panel>
       </div>
 
+      {canManageUsers && (
       <div className="grid gap-4 xl:grid-cols-2">
         <Panel title="Contas pendentes" subtitle="Primeiro acesso obrigatório" action={<Link to="/app/utilizadores" className="text-[11px] font-semibold text-[var(--primary)] hover:underline">Gerir</Link>}>
           {pending.length === 0 ? (
@@ -150,6 +152,7 @@ export function SecurityPage() {
           )}
         </Panel>
       </div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-3">
         {[

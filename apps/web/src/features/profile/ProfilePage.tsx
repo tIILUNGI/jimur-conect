@@ -105,9 +105,11 @@ export function ProfilePage() {
               </div>
             </div>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              <Link to="/app/definicoes" className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/50 px-3.5 py-2.5 text-[11.5px] font-medium text-slate-700 transition hover:border-slate-200 hover:bg-white">
-                Configurações do sistema <ArrowRight size={13} className="text-slate-400" />
-              </Link>
+              {isAdmin && (
+                <Link to="/app/definicoes" className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/50 px-3.5 py-2.5 text-[11.5px] font-medium text-slate-700 transition hover:border-slate-200 hover:bg-white">
+                  Configurações do sistema <ArrowRight size={13} className="text-slate-400" />
+                </Link>
+              )}
               <Link to="/app/notificacoes" className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/50 px-3.5 py-2.5 text-[11.5px] font-medium text-slate-700 transition hover:border-slate-200 hover:bg-white">
                 Notificações <ArrowRight size={13} className="text-slate-400" />
               </Link>
