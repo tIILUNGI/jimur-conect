@@ -31,6 +31,13 @@ export class MembersService {
     return m;
   }
 
+  async import(members: any[], actorId?: string) {
+    const created: any[] = [];
+    for (const member of members) created.push(await this.create(member, actorId));
+    await this.audit.log({ actorUserId: actorId, action: 'MEMBERS_IMPORTED', entityType: 'Member', metadata: { count: created.length } });
+    return { count: created.length, members: created };
+  }
+
   async update(id: string, dto: any, actorId?: string) {
     await this.get(id);
     const data: any = { ...dto };

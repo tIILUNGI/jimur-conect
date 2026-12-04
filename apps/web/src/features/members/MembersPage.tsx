@@ -1,5 +1,6 @@
-﻿import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { Users, UserCheck, UserMinus, ShieldQuestion, Plus, Search, Phone, Mail, GraduationCap, Hash, X } from 'lucide-react';
+﻿import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { Users, UserCheck, UserMinus, ShieldQuestion, Plus, Search, Phone, Mail, GraduationCap, Hash, X, Pencil, Upload, Download } from 'lucide-react';
+import * as XLSX from 'xlsx';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell } from 'recharts';
 import { api } from '../../lib/api';
 import { useAuth } from '../authentication/AuthContext';
@@ -12,7 +13,7 @@ import { Input } from '../../components/ui/Input';
 import { Badge, BadgeTone } from '../../components/ui/Badge';
 import { formatDate, initials } from '../../lib/format';
 
-type Member = { id: string; fullName: string; memberNumber?: string; phone?: string; email?: string; status: string; memberCategory?: string; classGroup?: { name: string }; createdAt?: string };
+type Member = { id: string; fullName: string; memberNumber?: string; phone?: string; email?: string; status: string; memberCategory?: string; classGroup?: { name: string }; createdAt?: string; [key: string]: any };
 
 const STATUS_TONE: Record<string, BadgeTone> = { ACTIVE: 'green', INACTIVE: 'amber', TRANSFERRED: 'blue', SUSPENDED: 'red', DECEASED: 'default' };
 const STATUS_LABEL: Record<string, string> = { ACTIVE: 'Activo', INACTIVE: 'Inactivo', TRANSFERRED: 'Transferido', SUSPENDED: 'Suspenso', DECEASED: 'Falecido' };
@@ -28,14 +29,26 @@ export function MembersPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ fullName: '', memberNumber: '', phone: '', email: '', memberCategory: '' });
+  const importRef = useRef<HTMLInputElement>(null);
+  const [classes, setClasses] = useState<any[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<Record<string, string>>({
+    fullName: '', memberNumber: '', classGroupId: '', parentage: '', birthDate: '', sex: '',
+    naturalness: '', municipality: '', province: '', nationality: '', maritalStatus: '',
+    address: '', phone: '', alternatePhone: '', email: '', memberCategory: '', status: 'ACTIVE',
+    baptismInfo: '', baptismDate: '', admissionDate: '', admissionMode: '', occurrences: '',
+    transfers: '', absences: '', previousRoles: '', educationLevel: '', course: '',
+    occupation: '', profession: '', guardianName: '', guardianContact: '', absenceReason: '', notes: '',
+  });
 
   async function load() {
     setLoading(true);
     setError(null);
     try {
-      const { data } = await api.get<Member[]>('/members');
+      const [membersResponse, classesResponse] = await Promise.allSettled([api.get<Member[]>('/members'), api.get('/classes')]);
+      const data = membersResponse.status === 'fulfilled' ? membersResponse.value.data : [];
       setItems(Array.isArray(data) ? data : []);
+      if (classesResponse.status === 'fulfilled') setClasses(Array.isArray(classesResponse.value.data) ? classesResponse.value.data : []);
     } catch (e: any) {
       setError(e?.response?.data?.message || 'Erro ao carregar membros.');
     } finally {
@@ -51,22 +64,81 @@ export function MembersPage() {
     setError(null);
     setNotice(null);
     try {
-      await api.post('/members', {
-        ...form,
-        memberNumber: form.memberNumber || undefined,
-        phone: form.phone || undefined,
-        email: form.email || undefined,
-        memberCategory: form.memberCategory || undefined,
-      });
-      setForm({ fullName: '', memberNumber: '', phone: '', email: '', memberCategory: '' });
+      const payload = Object.fromEntries(Object.entries(form).map(([key, value]) => [key, value || undefined]));
+      if (editingId) await api.patch(`/members/${editingId}`, payload);
+      else await api.post('/members', payload);
+      setForm((current) => Object.fromEntries(Object.keys(current).map((key) => [key, key === 'status' ? 'ACTIVE' : ''])));
+      setEditingId(null);
       setShowForm(false);
-      setNotice('Membro registado no cadastro.');
+      setNotice(editingId ? 'Ficha do membro actualizada.' : 'Membro registado no cadastro.');
       await load();
     } catch (e: any) {
       const message = e?.response?.data?.message;
       setError(Array.isArray(message) ? message.join(' ') : message || 'Erro ao criar membro.');
     } finally {
       setSaving(false);
+    }
+  }
+
+  function editMember(member: Member) {
+    setEditingId(member.id);
+    setForm((current) => Object.fromEntries(Object.keys(current).map((key) => {
+      const value = member[key];
+      return [key, value instanceof Date ? value.toISOString().slice(0, 10) : value ? String(value).slice(0, key.toLowerCase().includes('date') ? 10 : undefined) : (key === 'status' ? 'ACTIVE' : '')];
+    })));
+    setShowForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function exportMembers() {
+    const rows = items.map((member) => ({
+      'Nº': member.memberNumber || '',
+      Nome: member.fullName,
+      Sexo: member.sex || '',
+      Categoria: member.memberCategory || '',
+      Estado: STATUS_LABEL[member.status] || member.status,
+      Classe: member.classGroup?.name || '',
+      'Data de nascimento': member.birthDate ? String(member.birthDate).slice(0, 10) : '',
+      Escolaridade: member.educationLevel || '',
+      Ocupação: member.occupation || '',
+      Telefone: member.phone || '',
+      Email: member.email || '',
+    }));
+    const sheet = XLSX.utils.json_to_sheet(rows);
+    const book = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book, sheet, 'Membros');
+    XLSX.writeFile(book, `jimur-membros-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  }
+
+  async function importMembers(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    setNotice(null);
+    try {
+      const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      const rows = XLSX.utils.sheet_to_json<Record<string, any>>(workbook.Sheets[workbook.SheetNames[0]], { defval: '' });
+      const members = rows.map((row) => ({
+        fullName: row.Nome || row['Nome completo'] || row.fullName,
+        memberNumber: row['Nº'] || row['N.º'] || row.memberNumber || undefined,
+        sex: row.Sexo || row.sex || undefined,
+        memberCategory: row.Categoria || row.memberCategory || undefined,
+        status: ({ Activo: 'ACTIVE', Inactivo: 'INACTIVE', Transferido: 'TRANSFERRED', Falecido: 'DECEASED' } as Record<string, string>)[row.Estado] || row.status || 'ACTIVE',
+        birthDate: row['Data de nascimento'] || row.birthDate || undefined,
+        educationLevel: row.Escolaridade || row.educationLevel || undefined,
+        occupation: row.Ocupação || row.occupation || undefined,
+        phone: row.Telefone || row.phone || undefined,
+        email: row.Email || row.email || undefined,
+      })).filter((member) => String(member.fullName || '').trim());
+      if (!members.length) throw new Error('O ficheiro não contém linhas com nomes de membros.');
+      const { data } = await api.post('/members/import', { members });
+      setNotice(`${data.count} membro(s) importado(s) com sucesso.`);
+      await load();
+    } catch (e: any) {
+      const message = e?.response?.data?.message || e?.message;
+      setError(Array.isArray(message) ? message.join(' ') : message || 'Erro ao importar o ficheiro.');
+    } finally {
+      if (importRef.current) importRef.current.value = '';
     }
   }
 
@@ -105,11 +177,16 @@ export function MembersPage() {
             <span className="inline-flex items-center gap-1.5"><GraduationCap size={12} /> {stats.classes} classes</span>
           </>
         }
-        actions={canManage && (
-          <Button onClick={() => setShowForm((value) => !value)}>
-            {showForm ? <><X size={15} /> Fechar</> : <><Plus size={16} /> Novo membro</>}
-          </Button>
-        )}
+         actions={canManage && (
+           <div className="flex flex-wrap gap-2">
+             <button onClick={exportMembers} className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-[12px] font-semibold text-slate-700 shadow-sm hover:bg-slate-50"><Download size={14} /> Excel</button>
+             <button onClick={() => importRef.current?.click()} className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-[12px] font-semibold text-slate-700 shadow-sm hover:bg-slate-50"><Upload size={14} /> Importar</button>
+             <input ref={importRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(event) => void importMembers(event)} />
+             <Button onClick={() => setShowForm((value) => !value)}>
+               {showForm ? <><X size={15} /> Fechar</> : <><Plus size={16} /> Novo membro</>}
+             </Button>
+           </div>
+         )}
       />
 
       {notice && <div className="rounded-xl border border-emerald-200/80 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
@@ -123,16 +200,41 @@ export function MembersPage() {
       </div>
 
       {showForm && canManage && (
-        <Panel title="Novo membro" subtitle="Os campos assinalados são obrigatórios. A categoria fica sujeita a validação institucional.">
+        <Panel title={editingId ? 'Editar ficha do membro' : 'Nova ficha de membro'} subtitle="A ficha digital acompanha o rol oficial: identificação, admissão, situação e campos estatísticos do M.E.O.">
           <form onSubmit={create} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <Input placeholder="Nome completo *" value={form.fullName} onChange={(event) => setForm({ ...form, fullName: event.target.value })} required />
             <Input placeholder="Nº de membro" value={form.memberNumber} onChange={(event) => setForm({ ...form, memberNumber: event.target.value })} />
+            <select value={form.classGroupId} onChange={(event) => setForm({ ...form, classGroupId: event.target.value })}><option value="">Sem classe</option>{classes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+            <Input placeholder="Filiação / parentagem" value={form.parentage} onChange={(event) => setForm({ ...form, parentage: event.target.value })} />
+            <Input type="date" aria-label="Data de nascimento" value={form.birthDate} onChange={(event) => setForm({ ...form, birthDate: event.target.value })} />
+            <select value={form.sex} onChange={(event) => setForm({ ...form, sex: event.target.value })}><option value="">Sexo</option><option value="M">Masculino</option><option value="F">Feminino</option></select>
+            <Input placeholder="Naturalidade" value={form.naturalness} onChange={(event) => setForm({ ...form, naturalness: event.target.value })} />
+            <Input placeholder="Município" value={form.municipality} onChange={(event) => setForm({ ...form, municipality: event.target.value })} />
+            <Input placeholder="Província" value={form.province} onChange={(event) => setForm({ ...form, province: event.target.value })} />
+            <Input placeholder="Nacionalidade" value={form.nationality} onChange={(event) => setForm({ ...form, nationality: event.target.value })} />
+            <select value={form.maritalStatus} onChange={(event) => setForm({ ...form, maritalStatus: event.target.value })}><option value="">Estado civil</option><option>Solteiro(a)</option><option>Casado(a)</option></select>
+            <Input placeholder="Morada / residência" value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} />
             <Input placeholder="Telefone" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} />
+            <Input placeholder="Contacto alternativo" value={form.alternatePhone} onChange={(event) => setForm({ ...form, alternatePhone: event.target.value })} />
             <Input placeholder="Email" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
-            <Input placeholder="Categoria (sujeita a validação)" value={form.memberCategory} onChange={(event) => setForm({ ...form, memberCategory: event.target.value })} />
+            <Input placeholder="Categoria: Catecúmeno / À prova / Efectivo" value={form.memberCategory} onChange={(event) => setForm({ ...form, memberCategory: event.target.value })} />
+            <select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })}><option value="ACTIVE">Activo</option><option value="INACTIVE">Inactivo</option><option value="TRANSFERRED">Transferido</option><option value="DECEASED">Falecido</option><option value="OTHER">Outro</option></select>
+            <Input placeholder="Informação de baptismo" value={form.baptismInfo} onChange={(event) => setForm({ ...form, baptismInfo: event.target.value })} />
+            <Input type="date" aria-label="Data de baptismo" value={form.baptismDate} onChange={(event) => setForm({ ...form, baptismDate: event.target.value })} />
+            <Input type="date" aria-label="Data de admissão" value={form.admissionDate} onChange={(event) => setForm({ ...form, admissionDate: event.target.value })} />
+            <Input placeholder="Modo de admissão" value={form.admissionMode} onChange={(event) => setForm({ ...form, admissionMode: event.target.value })} />
+            <Input placeholder="Escolaridade" value={form.educationLevel} onChange={(event) => setForm({ ...form, educationLevel: event.target.value })} />
+            <Input placeholder="Curso" value={form.course} onChange={(event) => setForm({ ...form, course: event.target.value })} />
+            <Input placeholder="Ocupação / profissão" value={form.occupation} onChange={(event) => setForm({ ...form, occupation: event.target.value })} />
+            <Input placeholder="Cargo anterior" value={form.previousRoles} onChange={(event) => setForm({ ...form, previousRoles: event.target.value })} />
+            <Input placeholder="Ocorrências / transferências" value={form.occurrences} onChange={(event) => setForm({ ...form, occurrences: event.target.value })} />
+            <Input placeholder="Motivo de ausência" value={form.absenceReason} onChange={(event) => setForm({ ...form, absenceReason: event.target.value })} />
+            <Input placeholder="Encarregado (se aplicável)" value={form.guardianName} onChange={(event) => setForm({ ...form, guardianName: event.target.value })} />
+            <Input placeholder="Contacto do encarregado" value={form.guardianContact} onChange={(event) => setForm({ ...form, guardianContact: event.target.value })} />
+            <textarea className="min-h-[76px] rounded-xl border border-[var(--border)] px-3.5 py-2.5 text-sm sm:col-span-2 lg:col-span-3" placeholder="Notas" value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} />
             <div className="flex gap-2 sm:col-span-2 lg:col-span-3">
-              <Button type="submit" disabled={saving}>{saving ? 'A guardar...' : 'Guardar membro'}</Button>
-              <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>Cancelar</Button>
+              <Button type="submit" disabled={saving}>{saving ? 'A guardar...' : editingId ? 'Actualizar ficha' : 'Guardar membro'}</Button>
+              <Button type="button" variant="ghost" onClick={() => { setShowForm(false); setEditingId(null); }}>Cancelar</Button>
             </div>
           </form>
         </Panel>
@@ -230,6 +332,7 @@ export function MembersPage() {
                   <th>Classe</th>
                   <th>Registo</th>
                   <th>Estado</th>
+                  <th>Acção</th>
                 </tr>
               </thead>
               <tbody>
@@ -255,6 +358,7 @@ export function MembersPage() {
                     <td className="text-[11px] text-slate-500">{member.classGroup?.name || '—'}</td>
                     <td className="whitespace-nowrap text-[11px] text-slate-500">{formatDate(member.createdAt)}</td>
                     <td><Badge tone={STATUS_TONE[member.status] || 'default'}>{STATUS_LABEL[member.status] || member.status}</Badge></td>
+                    <td>{canManage && <button onClick={() => editMember(member)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[10.5px] font-semibold text-slate-600 hover:bg-slate-50"><Pencil size={11} /> Editar</button>}</td>
                   </tr>
                 ))}
               </tbody>

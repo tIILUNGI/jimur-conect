@@ -1,4 +1,5 @@
-import { IsDateString, IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsArray, IsDateString, IsEmail, IsOptional, IsString, MinLength, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class CreateMemberDto {
   @IsOptional() @IsString() memberNumber?: string;
@@ -36,3 +37,9 @@ export class CreateMemberDto {
   @IsOptional() @IsString() notes?: string;
 }
 export class UpdateMemberDto extends CreateMemberDto {}
+export class ImportMembersDto {
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateMemberDto)
+  members!: CreateMemberDto[];
+}

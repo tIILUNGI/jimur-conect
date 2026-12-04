@@ -59,6 +59,41 @@ function directorGroups(): Array<{ label: string; items: NavItem[] }> {
   ];
 }
 
+function secretaryGroups(): Array<{ label: string; items: NavItem[] }> {
+  return [
+    { label: 'Visão geral', items: [
+      { to: '/app', label: 'Painel principal', short: 'Dashboard', icon: LayoutDashboard, end: true },
+      { to: '/app/calendario', label: 'Calendário institucional', short: 'Calendário', icon: CalendarRange },
+      { to: '/app/notificacoes', label: 'Notificações', short: 'Notificações', icon: Bell, permission: 'notifications.view' },
+    ]},
+    { label: 'Registos oficiais', items: [
+      { to: '/app/membros', label: 'Gestão de membros', short: 'Membros', icon: Users, permission: 'members.view' },
+      { to: '/app/organizacao', label: 'Estrutura organizacional', short: 'Estrutura', icon: Building2, permission: 'organization.view' },
+      { to: '/app/secretarias', label: 'Secretarias e comissões', short: 'Secretarias', icon: Network, permission: 'organization.view' },
+      { to: '/app/utilizadores', label: 'Administração de utilizadores', short: 'Utilizadores', icon: ShieldCheck, permission: 'users.view' },
+    ]},
+    { label: 'Secretariado', items: [
+      { to: '/app/reunioes', label: 'Reuniões e actas', short: 'Reuniões', icon: FileText, permission: 'secretariat.view' },
+      { to: '/app/comunicacao', label: 'Correspondência', short: 'Correspondência', icon: Megaphone, permission: 'secretariat.view' },
+      { to: '/app/documentos', label: 'Arquivo documental', short: 'Arquivo', icon: FolderOpen, permission: 'secretariat.view' },
+    ]},
+    { label: 'Acompanhamento', items: [
+      { to: '/app/actividades', label: 'Actividades e calendário', short: 'Actividades', icon: ClipboardList, permission: 'activities.view' },
+      { to: '/app/decisoes', label: 'Decisões e orientações', short: 'Decisões', icon: Gavel, permission: 'activities.view' },
+    ]},
+    { label: 'Estatística e relatórios', items: [
+      { to: '/app/estatistica', label: 'M.E.O. e estatísticas', short: 'M.E.O.', icon: BarChart3, permission: 'statistics.view' },
+      { to: '/app/relatorios', label: 'Relatórios institucionais', short: 'Relatórios', icon: FileBarChart, permission: 'reports.view' },
+    ]},
+    { label: 'Controlo e perfil', items: [
+      { to: '/app/auditoria', label: 'Auditoria e histórico', short: 'Auditoria', icon: History, permission: 'audit.view' },
+      { to: '/app/seguranca', label: 'Segurança', short: 'Segurança', icon: Lock, permission: 'users.view' },
+      { to: '/app/definicoes', label: 'Configurações', short: 'Configurações', icon: Settings },
+      { to: '/app/perfil', label: 'Meu perfil', short: 'Perfil', icon: UserCircle },
+    ]},
+  ];
+}
+
 function viceDirectorGroups(): Array<{ label: string; items: NavItem[] }> {
   return [
     { label: 'Visão geral', items: [
@@ -93,33 +128,15 @@ function treasurerGroups(): Array<{ label: string; items: NavItem[] }> {
       { to: '/app', label: 'Dashboard financeiro', short: 'Dashboard', icon: LayoutDashboard, end: true },
       { to: '/app/notificacoes', label: 'Notificações', short: 'Notificações', icon: Bell, permission: 'notifications.view' },
     ]},
-    { label: 'Movimentos financeiros', items: [
-      { to: '/app/tesouraria/receitas', label: 'Receitas', short: 'Receitas', icon: TrendingUp, permission: 'finance.view' },
-      { to: '/app/tesouraria/despesas', label: 'Despesas', short: 'Despesas', icon: TrendingDown, permission: 'finance.view' },
-      { to: '/app/tesouraria/caixa', label: 'Movimentos de caixa', short: 'Caixa', icon: ArrowLeftRight, permission: 'finance.view' },
-      { to: '/app/tesouraria/fundos', label: 'Fundos e depósitos', short: 'Fundos', icon: Landmark, permission: 'finance.view' },
+    { label: 'Tesouraria', items: [
+      { to: '/app/tesouraria', label: 'Movimentos (Receitas/Despesas)', short: 'Movimentos', icon: ArrowLeftRight, permission: 'finance.view', end: true },
+      { to: '/app/tesouraria/quotas', label: 'Quotas dos membros', short: 'Quotas', icon: HandCoins, permission: 'finance.view' },
+      { to: '/app/orcamento', label: 'Orçamento', short: 'Orçamento', icon: PieChart, permission: 'finance.view' },
     ]},
-    { label: 'Membros e contribuições', items: [
-      { to: '/app/tesouraria/quotas', label: 'Gestão de quotas', short: 'Quotas', icon: HandCoins, permission: 'finance.view' },
-      { to: '/app/tesouraria/historico-pagamentos', label: 'Histórico de pagamentos', short: 'Histórico', icon: History, permission: 'finance.view' },
-      { to: '/app/tesouraria/campanhas', label: 'Campanhas de arrecadação', short: 'Campanhas', icon: CircleDollarSign, permission: 'finance.view' },
-    ]},
-    { label: 'Planeamento financeiro', items: [
-      { to: '/app/orcamento', label: 'Orçamento anual', short: 'Orçamento', icon: PieChart, permission: 'finance.view' },
-      { to: '/app/orcamento/execucao', label: 'Execução orçamental', short: 'Execução', icon: BarChart3, permission: 'finance.view' },
-      { to: '/app/tesouraria/solicitacoes', label: 'Solicitações de pagamento', short: 'Solicitações', icon: FileCheck2, permission: 'finance.view' },
-      { to: '/app/tesouraria/autorizacoes', label: 'Autorizações', short: 'Autorizações', icon: Gavel, permission: 'finance.view' },
-    ]},
-    { label: 'Documentação', items: [
-      { to: '/app/tesouraria/recibos', label: 'Recibos', short: 'Recibos', icon: Receipt, permission: 'finance.view' },
-      { to: '/app/tesouraria/comprovativos', label: 'Comprovativos', short: 'Comprovativos', icon: FileCheck2, permission: 'finance.view' },
-      { to: '/app/documentos', label: 'Facturas e documentos', short: 'Documentos', icon: FolderOpen, permission: 'finance.view' },
-    ]},
-    { label: 'Prestação de contas', items: [
-      { to: '/app/relatorios', label: 'Relatórios financeiros', short: 'Relatórios', icon: FileBarChart, permission: 'reports.view' },
-      { to: '/app/tesouraria/prestacao/trimestral', label: 'Prestação trimestral', short: 'Trimestral', icon: FileText, permission: 'finance.view' },
-      { to: '/app/tesouraria/prestacao/semestral', label: 'Prestação semestral', short: 'Semestral', icon: FileText, permission: 'finance.view' },
-      { to: '/app/tesouraria/prestacao/anual', label: 'Prestação anual', short: 'Anual', icon: FileText, permission: 'finance.view' },
+    { label: 'Contas e documentos', items: [
+      { to: '/app/tesouraria/comprovativos', label: 'Comprovativos', short: 'Comprovativos', icon: Receipt, permission: 'finance.view' },
+      { to: '/app/relatorios', label: 'Relatórios financeiros', short: 'Relatórios', icon: FileText, permission: 'reports.view' },
+      { to: '/app/tesouraria/prestacao', label: 'Prestação de contas', short: 'Prestação', icon: FileBarChart, permission: 'finance.view' },
     ]},
     { label: 'Pessoal', items: [
       { to: '/app/perfil', label: 'Meu perfil', short: 'Perfil', icon: UserCircle },
@@ -143,6 +160,8 @@ export function AppLayout() {
   const roleCodes = (user?.roles || []).map((r: any) => r.code);
   const baseGroups = roleCodes.includes('VICE_DIRECTOR')
     ? viceDirectorGroups()
+    : roleCodes.includes('SECRETARIO_EXECUTIVO')
+      ? secretaryGroups()
     : roleCodes.includes('TESOUREIRO')
       ? treasurerGroups()
       : directorGroups();
@@ -190,7 +209,7 @@ export function AppLayout() {
 
   const go = (to: string) => { setSearchOpen(false); setOpen(false); navigate(to); };
 
-  const NavList = ({ mobile = false }: { mobile?: boolean }) => (
+  const renderNav = (mobile = false) => (
     <nav className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
       {visibleGroups.map((group) => (
         <div key={group.label}>
@@ -230,7 +249,7 @@ export function AppLayout() {
     </nav>
   );
 
-  const Sidebar = ({ mobile = false }: { mobile?: boolean }) => (
+  const renderSidebar = (mobile = false) => (
     <>
       <div className="flex items-center gap-3 px-5 pb-5 pt-6">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white p-1.5 shadow-lg shadow-black/40">
@@ -244,7 +263,7 @@ export function AppLayout() {
           <button onClick={() => setOpen(false)} className="ml-auto rounded-lg p-2 text-emerald-100/60 hover:bg-white/10 hover:text-white" aria-label="Fechar menu"><X size={18} /></button>
         )}
       </div>
-      <NavList mobile={mobile} />
+      {renderNav(mobile)}
       <div className="p-3">
         <div className="rounded-2xl border border-white/[0.07] bg-white/[0.035] p-3">
           <button onClick={() => go('/app/perfil')} className="flex w-full items-center gap-3 text-left">
@@ -265,11 +284,11 @@ export function AppLayout() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] lg:grid lg:grid-cols-[280px_1fr] lg:bg-[#0a1712]">
-      <aside className="sticky top-0 hidden h-screen flex-col overflow-hidden bg-[#0a1712] lg:flex"><Sidebar /></aside>
+      <aside className="sticky top-0 hidden h-screen flex-col overflow-hidden bg-[#0a1712] lg:flex">{renderSidebar(false)}</aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <aside className="absolute left-0 top-0 flex h-full w-[290px] flex-col overflow-hidden bg-[#0a1712] rounded-r-[28px] shadow-2xl"><Sidebar mobile /></aside>
+          <aside className="absolute left-0 top-0 flex h-full w-[290px] flex-col overflow-hidden bg-[#0a1712] rounded-r-[28px] shadow-2xl">{renderSidebar(true)}</aside>
         </div>
       )}
       <div className="min-w-0 bg-[var(--bg)] lg:rounded-tl-[28px] lg:rounded-br-[28px]">

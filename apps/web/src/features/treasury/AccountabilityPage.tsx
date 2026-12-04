@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { FileText, Download, TrendingUp, TrendingDown, Scale, AlertTriangle } from 'lucide-react';
 import { api } from '../../lib/api';
 import { ModuleHeader } from '../../components/ui/ModuleHeader';
@@ -8,7 +9,10 @@ import { kz, percent } from '../../lib/format';
 
 type Period = 'trimestral' | 'semestral' | 'anual';
 
-export function AccountabilityPage({ period }: { period: Period }) {
+export function AccountabilityPage({ period: fixedPeriod }: { period?: Period }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const param = searchParams.get('periodo') as Period | null;
+  const period: Period = fixedPeriod || (param === 'trimestral' || param === 'semestral' ? param : 'anual');
   const [summary, setSummary] = useState<any>(null);
   const [transactions, setTransactions] = useState<any[]>([]);
   const [budgets, setBudgets] = useState<any[]>([]);
@@ -58,16 +62,35 @@ export function AccountabilityPage({ period }: { period: Period }) {
     const a = document.createElement('a'); a.href = url; a.download = `prestacao-${period}-jimur.csv`; a.click(); URL.revokeObjectURL(url);
   }
 
-  const title = period === 'trimestral' ? 'Prestação de contas trimestral' : period === 'semestral' ? 'Prestação de contas semestral' : 'Prestação de contas anual';
+  void fixedPeriod;
 
   return (
     <div className="space-y-6">
       <ModuleHeader
         icon={FileText}
         eyebrow="Prestação de contas"
-        title={title}
+        title="Prestação de contas"
         subtitle={`Resumo financeiro de ${range.label}, compilado a partir dos movimentos registados. Valores em Kz (AOA).`}
-        actions={<button onClick={exportCsv} className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"><Download size={15} /> Exportar resumo</button>}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-xl border border-[var(--border)] bg-white p-1 shadow-sm">
+              {([
+                { key: 'trimestral', label: 'Trimestral' },
+                { key: 'semestral', label: 'Semestral' },
+                { key: 'anual', label: 'Anual' },
+              ] as const).map((item) => (
+                <button
+                  key={item.key}
+                  onClick={() => setSearchParams({ periodo: item.key })}
+                  className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold transition ${period === item.key ? 'bg-[var(--primary)] text-white' : 'text-slate-500 hover:bg-slate-50'}`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <button onClick={exportCsv} className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"><Download size={15} /> Exportar</button>
+          </div>
+        }
       />
 
       <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">

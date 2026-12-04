@@ -18,16 +18,14 @@ const MODULES = [
   { name: 'Finanças', detail: 'Orçamento, receitas e despesas', permission: 'finance.view', state: 'Activo' },
   { name: 'Património', detail: 'Inventário e movimentos', permission: 'assets.view', state: 'Activo' },
   { name: 'Relatórios', detail: 'Consolidação e exportação', permission: 'reports.view', state: 'Activo' },
-  { name: 'M.E.O. oficial', detail: 'Fórmulas e categorias DDJL 2022', permission: 'statistics.view', state: 'Pendente' },
+  { name: 'M.E.O. oficial', detail: 'Fórmulas e categorias DDJL 2022', permission: 'statistics.view', state: 'Activo' },
 ];
 
 const DECISIONS = [
-  { label: 'M.E.O. — Manual DDJL 2022', owner: 'Validação institucional', tone: 'amber' as const },
-  { label: 'Categorias de membro', owner: 'Estrutura eclesiástica', tone: 'amber' as const },
-  { label: 'Autorização financeira', owner: 'Tesouraria / Direcção', tone: 'amber' as const },
-  { label: 'Modelos finais de relatórios', owner: 'Secretariado Executivo', tone: 'blue' as const },
-  { label: 'Privacidade e conservação de dados', owner: 'Administração Geral', tone: 'blue' as const },
-  { label: 'Infraestrutura e backups', owner: 'Administração Geral', tone: 'blue' as const },
+  { label: 'Autorização financeira', owner: 'Tesouraria / Direcção', tone: 'amber' as const, state: 'Pendente' },
+  { label: 'Modelos finais de relatórios', owner: 'Secretariado Executivo', tone: 'blue' as const, state: 'Em apreciação' },
+  { label: 'Privacidade e conservação de dados', owner: 'Administração Geral', tone: 'blue' as const, state: 'Em apreciação' },
+  { label: 'Infraestrutura e backups', owner: 'Administração Geral', tone: 'blue' as const, state: 'Em apreciação' },
 ];
 
 export function SettingsPage() {
@@ -121,7 +119,7 @@ export function SettingsPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <Panel title="Decisões institucionais pendentes" subtitle="Matérias que não devem ser presumidas pelo sistema">
+        <Panel title="Decisões institucionais a formalizar" subtitle="Apenas matérias sem definição institucional registada">
           <div className="space-y-2">
             {DECISIONS.map((decision) => (
               <div key={decision.label} className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/40 px-3.5 py-2.5">
@@ -130,7 +128,7 @@ export function SettingsPage() {
                   <p className="truncate text-[11.5px] font-medium text-slate-700">{decision.label}</p>
                   <p className="text-[10px] text-slate-400">{decision.owner}</p>
                 </div>
-                <Badge tone={decision.tone}>{decision.tone === 'amber' ? 'Pendente' : 'Em apreciação'}</Badge>
+                <Badge tone={decision.tone}>{decision.state}</Badge>
               </div>
             ))}
           </div>

@@ -25,7 +25,7 @@ export function CommunicationPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ type: 'INCOMING', subject: '', reference: '', sender: '', recipient: '', date: '', notes: '' });
+  const [form, setForm] = useState({ type: 'INCOMING', subject: '', reference: '', sender: '', recipient: '', responsible: '', date: '', notes: '' });
 
   async function load() {
     setError(null);
@@ -47,7 +47,7 @@ export function CommunicationPage() {
     setNotice(null);
     try {
       await api.post('/correspondence', { ...form, reference: form.reference || undefined, sender: form.sender || undefined, recipient: form.recipient || undefined, notes: form.notes || undefined });
-      setForm({ type: 'INCOMING', subject: '', reference: '', sender: '', recipient: '', date: '', notes: '' });
+       setForm({ type: 'INCOMING', subject: '', reference: '', sender: '', recipient: '', responsible: '', date: '', notes: '' });
       setShowForm(false);
       setNotice('Registo de correspondência criado.');
       await load();
@@ -109,6 +109,7 @@ export function CommunicationPage() {
             <Input placeholder="Referência" value={form.reference} onChange={(event) => setForm({ ...form, reference: event.target.value })} />
             <Input placeholder="Remetente" value={form.sender} onChange={(event) => setForm({ ...form, sender: event.target.value })} />
             <Input placeholder="Destinatário" value={form.recipient} onChange={(event) => setForm({ ...form, recipient: event.target.value })} />
+            <Input placeholder="Responsável pelo seguimento" value={form.responsible} onChange={(event) => setForm({ ...form, responsible: event.target.value })} />
             <Input type="date" value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} required />
             <Input className="sm:col-span-2" placeholder="Notas / despacho" value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} />
             <div className="flex gap-2">
@@ -156,8 +157,8 @@ export function CommunicationPage() {
                     </div>
                     <p className="mt-0.5 truncate text-[10.5px] text-slate-400">
                       {item.reference ? `${item.reference} · ` : ''}
-                      {item.type === 'INCOMING' ? item.sender || 'Remetente não indicado' : item.recipient || 'Destinatário não indicado'}
-                      {' · '}{formatDate(item.date)}
+                       {item.type === 'INCOMING' ? item.sender || 'Remetente não indicado' : item.recipient || 'Destinatário não indicado'}
+                       {' · '}{formatDate(item.date)}{item.responsible ? ` · Resp.: ${item.responsible}` : ''}
                     </p>
                   </div>
                   {canManage && (

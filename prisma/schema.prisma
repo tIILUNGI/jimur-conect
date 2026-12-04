@@ -118,6 +118,7 @@ model User {
   minutesCreated          Minutes[]            @relation("MinutesCreatedBy")
   correspondenceCreated   Correspondence[]     @relation("CorrespondenceCreatedBy")
   financialTransactions   FinancialTransaction[] @relation("FinancialCreatedBy")
+  quotaPaymentsCreated    QuotaPayment[]       @relation("QuotaCreatedBy")
   notifications           Notification[]
   reportsCreated          Report[]             @relation("ReportCreatedBy")
   storedFilesUploaded     StoredFile[]         @relation("StoredFileUploadedBy")
@@ -335,6 +336,7 @@ model Member {
 
   classGroup ClassGroup?  @relation(fields: [classGroupId], references: [id], onDelete: SetNull)
   events     MemberEvent[]
+  quotaPayments QuotaPayment[]
 
   @@index([fullName])
   @@index([status])
@@ -446,6 +448,7 @@ model ActivityAttachment {
 model Meeting {
   id          String        @id @default(cuid())
   title       String
+  meetingType String?
   date        DateTime
   location    String?
   agenda      String?
@@ -565,8 +568,28 @@ model FinancialTransaction {
   updatedAt   DateTime      @updatedAt
 
   createdBy User? @relation("FinancialCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  quotaPayment QuotaPayment? @relation("QuotaTransaction")
 
   @@index([type, date])
+}
+
+model QuotaPayment {
+  id            String   @id @default(cuid())
+  memberId      String
+  year          Int
+  amount        Decimal  @db.Decimal(14, 2)
+  paidAt        DateTime @default(now())
+  note          String?
+  transactionId String?  @unique
+  createdById   String?
+  createdAt     DateTime @default(now())
+
+  member      Member                @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  transaction FinancialTransaction? @relation("QuotaTransaction", fields: [transactionId], references: [id], onDelete: SetNull)
+  createdBy   User?                 @relation("QuotaCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([memberId, year])
+  @@index([year])
 }
 
 model Asset {

@@ -1,8 +1,8 @@
 import { IsBoolean, IsDateString, IsEnum, IsOptional, IsString, MinLength } from 'class-validator';
 import { CorrespondenceStatus, CorrespondenceType, MeetingStatus } from '@prisma/client';
 
-export class CreateMeetingDto { @IsString() @MinLength(2) title!: string; @IsDateString() date!: string; @IsOptional() @IsString() location?: string; @IsOptional() @IsString() agenda?: string; @IsOptional() @IsEnum(MeetingStatus) status?: MeetingStatus; @IsOptional() @IsString() notes?: string; }
-export class UpdateMeetingDto { @IsOptional() @IsString() title?: string; @IsOptional() @IsDateString() date?: string; @IsOptional() @IsString() location?: string; @IsOptional() @IsString() agenda?: string; @IsOptional() @IsEnum(MeetingStatus) status?: MeetingStatus; @IsOptional() @IsString() notes?: string; }
+export class CreateMeetingDto { @IsString() @MinLength(2) title!: string; @IsOptional() @IsString() meetingType?: string; @IsDateString() date!: string; @IsOptional() @IsString() location?: string; @IsOptional() @IsString() agenda?: string; @IsOptional() @IsEnum(MeetingStatus) status?: MeetingStatus; @IsOptional() @IsString() notes?: string; }
+export class UpdateMeetingDto { @IsOptional() @IsString() title?: string; @IsOptional() @IsString() meetingType?: string; @IsOptional() @IsDateString() date?: string; @IsOptional() @IsString() location?: string; @IsOptional() @IsString() agenda?: string; @IsOptional() @IsEnum(MeetingStatus) status?: MeetingStatus; @IsOptional() @IsString() notes?: string; }
 export class CreateAttendanceDto { @IsString() name!: string; @IsOptional() @IsString() role?: string; @IsOptional() @IsBoolean() present?: boolean; @IsOptional() @IsString() notes?: string; }
 export class CreateMinutesDto { @IsOptional() @IsString() meetingId?: string; @IsString() @MinLength(2) title!: string; @IsString() @MinLength(2) content!: string; @IsOptional() @IsString() status?: string; }
 export class UpdateMinutesDto { @IsOptional() @IsString() title?: string; @IsOptional() @IsString() content?: string; @IsOptional() @IsString() status?: string; }

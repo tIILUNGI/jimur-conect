@@ -1,5 +1,5 @@
 ﻿import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Wallet, TrendingUp, TrendingDown, Scale, Plus, Search, Download, PiggyBank, Receipt, ArrowUpRight } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { api } from '../../lib/api';
@@ -10,11 +10,11 @@ import { StatCard } from '../../components/ui/StatCard';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
-import { Badge } from '../../components/ui/Badge';
 import { kz, formatDate } from '../../lib/format';
 
 export function FinancePage() {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
   const canManage = !!user?.permissions.includes('finance.manage');
   const [transactions, setTransactions] = useState<any[]>([]);
   const [summary, setSummary] = useState<any>(null);
@@ -26,6 +26,15 @@ export function FinancePage() {
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ type: 'INCOME', description: '', amount: '', date: '', category: '', sourceOrPayee: '', purpose: '' });
+
+  useEffect(() => {
+    const tipo = searchParams.get('tipo');
+    if (tipo === 'INCOME' || tipo === 'EXPENSE') {
+      setFilter(tipo);
+      setForm((f) => ({ ...f, type: tipo }));
+      setShowForm(true);
+    }
+  }, [searchParams]);
 
   async function load() {
     setError(null);
@@ -142,13 +151,13 @@ export function FinancePage() {
     <div className="space-y-6">
       <ModuleHeader
         icon={Wallet}
-        eyebrow="Finanças e recursos"
-        title="Supervisão financeira"
-        subtitle="Visão consolidada de receitas, despesas e saldo, com acesso ao detalhe dos movimentos registados pela Tesouraria."
+        eyebrow="Tesouraria"
+        title="Movimentos financeiros"
+        subtitle="Registe e acompanhe receitas, despesas e movimentos de caixa num só lugar. Cada registo fica auditado."
         meta={<><span className="inline-flex items-center gap-1.5"><Receipt size={12} /> {transactions.length} movimentos</span><span className="inline-flex items-center gap-1.5"><PiggyBank size={12} /> Saldo {kz(balance)}</span></>}
         actions={<>
           <button onClick={exportCsv} className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-[12.5px] font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"><Download size={14} /> CSV</button>
-          {canManage && <Button onClick={() => setShowForm((value) => !value)}>{showForm ? 'Fechar' : <><Plus size={16} /> Movimento</>}</Button>}
+          {canManage && <Button onClick={() => setShowForm((value) => !value)}>{showForm ? 'Fechar' : <><Plus size={16} /> Registar movimento</>}</Button>}
         </>}
       />
 
@@ -163,12 +172,15 @@ export function FinancePage() {
       </div>
 
       {showForm && canManage && (
-        <Panel title="Registar movimento" subtitle="A operação fica registada na Tesouraria e na auditoria.">
+        <Panel title="Registar movimento" subtitle="Receita, despesa ou movimento de caixa — seleccione o tipo e preencha os dados. A operação fica auditada.">
           <form onSubmit={create} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <select value={form.type} onChange={(event) => setForm({ ...form, type: event.target.value })}>
-              <option value="INCOME">Receita</option>
-              <option value="EXPENSE">Despesa</option>
-            </select>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-slate-600">Tipo de movimento *</label>
+              <select value={form.type} onChange={(event) => setForm({ ...form, type: event.target.value })}>
+                <option value="INCOME">Receita (entrada)</option>
+                <option value="EXPENSE">Despesa (saída)</option>
+              </select>
+            </div>
             <Input placeholder="Descrição *" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} required />
             <Input type="number" min={0} step="0.01" placeholder="Valor (Kz) *" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} required />
             <Input type="date" value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} required />
@@ -299,7 +311,7 @@ export function FinancePage() {
       </Panel>
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-[11.5px] text-slate-500">
-        <span className="flex items-center gap-2"><Badge tone="blue">Supervisão</Badge> O Director Geral acompanha a execução financeira; o registo operacional compete à Tesouraria.</span>
+        <span>Os movimentos registados aqui alimentam o dashboard, o orçamento e a prestação de contas.</span>
         <Link to="/app/orcamento" className="inline-flex items-center gap-1 font-semibold text-[var(--primary)] hover:underline">Ver orçamento <ArrowUpRight size={12} /></Link>
       </div>
     </div>

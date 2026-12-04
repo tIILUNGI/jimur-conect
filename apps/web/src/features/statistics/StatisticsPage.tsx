@@ -61,8 +61,8 @@ export function StatisticsPage() {
         icon={BarChart3}
         eyebrow="Estatística institucional"
         title="Mapa estatístico M.E.O."
-        subtitle="Indicadores baseados exclusivamente em dados registados. Fórmulas e classificações oficiais do M.E.O. aguardam validação do Manual DDJL 2022."
-        meta={<><span className="inline-flex items-center gap-1.5"><Users size={12} /> {total} membros</span><span className="inline-flex items-center gap-1.5"><ClipboardList size={12} /> {data?.activities?.total ?? 0} actividades</span><span className="inline-flex items-center gap-1.5"><BookOpen size={12} /> Manual DDJL 2022</span></>}
+        subtitle="Leitura do rol de membros segundo a estrutura do Mapa Estatístico da Organização (M.E.O.) e os conceitos do Manual DDJL 2022."
+        meta={<><span className="inline-flex items-center gap-1.5"><Users size={12} /> {total} membros no rol</span><span className="inline-flex items-center gap-1.5"><ClipboardList size={12} /> {data?.activities?.total ?? 0} actividades</span><span className="inline-flex items-center gap-1.5"><BookOpen size={12} /> M.E.O. oficial</span></>}
       />
 
       {error && <div className="rounded-xl border border-red-200/80 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
@@ -151,14 +151,14 @@ export function StatisticsPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
-        <Panel title="Estado de conformidade M.E.O." subtitle="O que falta para emissão oficial">
+        <Panel title="Leitura do M.E.O." subtitle="Campos oficiais e significado operacional">
           <div className="space-y-2.5">
             {[
-              { label: 'Campos e categorias do Manual DDJL 2022', state: 'Pendente', tone: 'amber' as const },
-              { label: 'Fórmulas oficiais de indicadores', state: 'Pendente', tone: 'amber' as const },
-              { label: 'Classificação eclesiástica validada', state: 'Pendente', tone: 'amber' as const },
-              { label: 'Dados de membros e actividades registados', state: 'Disponível', tone: 'green' as const },
-              { label: 'Exportação e arquivo do mapa estatístico', state: 'Em preparação', tone: 'blue' as const },
+              { label: 'Número real', state: 'Membros no rol oficial', tone: 'green' as const },
+              { label: 'Número físico', state: 'Real − ausentes', tone: 'blue' as const },
+              { label: 'Ocorrências', state: 'Entradas e saídas', tone: 'amber' as const },
+              { label: 'Diferenças', state: 'Ausências classificadas', tone: 'amber' as const },
+              { label: 'Campos de informação', state: 'Idade, categoria e perfil', tone: 'green' as const },
             ].map((item) => (
               <div key={item.label} className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/40 px-3.5 py-2.5">
                 <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${item.tone === 'green' ? 'bg-emerald-100 text-emerald-700' : item.tone === 'blue' ? 'bg-sky-100 text-sky-700' : 'bg-amber-100 text-amber-700'}`}>
@@ -171,19 +171,19 @@ export function StatisticsPage() {
           </div>
         </Panel>
 
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5">
-          <div className="flex items-center gap-2 text-amber-900">
-            <AlertTriangle size={17} />
-            <h2 className="text-[13.5px] font-semibold">Validação institucional pendente</h2>
+        <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-5">
+          <div className="flex items-center gap-2 text-sky-900">
+            <BookOpen size={17} />
+            <h2 className="text-[13.5px] font-semibold">Como ler estes números</h2>
           </div>
-          <p className="mt-2 text-[11.5px] leading-relaxed text-amber-900/80">
-            {data?.meo?.message || 'Campos, fórmulas e classificações do M.E.O. devem seguir o Manual de Estatística DDJL 2022. O sistema não inventa fórmulas nem produz números oficiais sem validação.'}
+          <p className="mt-2 text-[11.5px] leading-relaxed text-sky-900/80">
+            O número real corresponde aos jovens que constam no rol. O número físico corresponde aos que participaram em pelo menos uma actividade no período; a diferença representa os ausentes e deve ser classificada por motivo.
           </p>
-          <p className="mt-3 text-[10.5px] leading-relaxed text-amber-900/60">
-            Os indicadores apresentados são contagens operacionais dos dados existentes, não o Mapa Estatístico Oficial.
+          <p className="mt-3 text-[10.5px] leading-relaxed text-sky-900/60">
+            O mapa é organizado por género e inclui ocorrências, diferenças e campos de informação: parte etária, categoria, escolaridade, situação ocupacional e estado civil.
           </p>
-          <Link to="/app/relatorios" className="mt-4 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-900 hover:underline">
-            Consultar relatórios institucionais <ArrowRight size={12} />
+          <Link to="/app/membros" className="mt-4 inline-flex items-center gap-1 text-[11px] font-semibold text-sky-900 hover:underline">
+            Rever rol de membros <ArrowRight size={12} />
           </Link>
         </div>
       </div>

@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Users, UserCheck, ClipboardList, CheckCircle2, XCircle, Clock3, Wallet,
@@ -17,6 +17,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Badge } from '../../components/ui/Badge';
 import { ViceDirectorDashboardPage } from './ViceDirectorDashboardPage';
 import { TreasurerDashboardPage } from './TreasurerDashboardPage';
+import { SecretaryDashboardPage } from './SecretaryDashboardPage';
 
 type Period = 'month' | 'quarter' | 'semester' | 'year';
 
@@ -73,6 +74,7 @@ export function DashboardPage() {
   const { user } = useAuth();
   const roleCodes = (user?.roles || []).map((r: any) => r.code);
   if (roleCodes.includes('VICE_DIRECTOR')) return <ViceDirectorDashboardPage />;
+  if (roleCodes.includes('SECRETARIO_EXECUTIVO')) return <SecretaryDashboardPage />;
   if (roleCodes.includes('TESOUREIRO')) return <TreasurerDashboardPage />;
   const [period, setPeriod] = useState<Period>('year');
   const [loading, setLoading] = useState(true);
@@ -231,13 +233,13 @@ export function DashboardPage() {
         <div className="relative flex flex-col gap-7 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-[11px] font-semibold text-[#f2c94c]">
-              <Sparkles size={12} /> Centro de comando · Director Geral
+              <Sparkles size={12} /> Painel do Director Geral
             </div>
             <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-[38px]">
-              {greeting}, {firstName}.
+              {greeting}{firstName ? `, ${firstName}` : ''}.
             </h1>
             <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-emerald-50/65">
-              Visão consolidada da JIMUR — membros, secretarias, actividades, finanças e relatórios num só lugar.
+              Resumo institucional da JIMUR com base nos registos do sistema: membros, actividades, finanças e relatórios.
             </p>
 
             <div className="mt-5 flex flex-wrap gap-2">
@@ -255,7 +257,7 @@ export function DashboardPage() {
                 </button>
               ))}
               <span className="ml-1 self-center text-[11px] text-emerald-50/40">
-                {periodStart.toLocaleDateString('pt-AO', { day: '2-digit', month: 'short', year: 'numeric' })} — hoje
+                {periodStart.toLocaleDateString('pt-AO', { day: '2-digit', month: '2-digit', year: 'numeric' })} — {new Date().toLocaleDateString('pt-AO', { day: '2-digit', month: '2-digit', year: 'numeric' })}
               </span>
             </div>
           </div>
@@ -263,11 +265,11 @@ export function DashboardPage() {
           <div className="flex items-center gap-5 rounded-2xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur-sm">
             <ProgressRing value={execution} />
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-50/45">Execução global</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-50/45">Execução no período</p>
               <p className="mt-1 text-lg font-semibold text-white">{realized} de {periodActivities.length || 0}</p>
               <p className="text-[11px] text-emerald-50/50">actividades realizadas</p>
               <div className="mt-2 flex items-center gap-1.5 text-[10.5px] text-emerald-50/45">
-                <CircleDot size={10} className="text-[#f2c94c]" /> Período seleccionado
+                <CircleDot size={10} className="text-[#f2c94c]" /> {PERIODS.find((p) => p.key === period)?.label || 'Período'}
               </div>
             </div>
           </div>
@@ -276,17 +278,17 @@ export function DashboardPage() {
 
       {/* KPIs */}
       <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Membros registados" value={totalMembers} hint={`${activeMembers} activos · ${inactiveMembers} inactivos`} icon={Users} tone="emerald" loading={loading} />
-        <StatCard label="Actividades programadas" value={periodActivities.length} hint={`${periodMeetings.length} reuniões no período`} icon={ClipboardList} tone="sky" loading={loading} />
-        <StatCard label="Actividades realizadas" value={realized} hint={`${execution}% de execução global`} icon={CheckCircle2} tone="amber" loading={loading} />
-        <StatCard label="Saldo do período" value={currency(balance)} hint={`${currency(income)} receitas · ${currency(expense)} despesas`} icon={Wallet} tone="violet" loading={loading} />
+        <StatCard to="/app/membros" label="Membros registados" value={totalMembers} hint={`${activeMembers} activos · ${inactiveMembers} inactivos`} icon={Users} tone="emerald" loading={loading} />
+        <StatCard to="/app/actividades" label="Actividades programadas" value={periodActivities.length} hint={`${periodMeetings.length} reuniões no período`} icon={ClipboardList} tone="sky" loading={loading} />
+        <StatCard to="/app/actividades" label="Actividades realizadas" value={realized} hint={`${execution}% de execução no período`} icon={CheckCircle2} tone="amber" loading={loading} />
+        <StatCard to="/app/tesouraria" label="Saldo do período" value={currency(balance)} hint={`${currency(income)} receitas · ${currency(expense)} despesas`} icon={Wallet} tone="violet" loading={loading} />
       </div>
 
       <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Pendentes" value={pending} hint="Actividades por executar" icon={Clock3} tone="amber" loading={loading} />
-        <StatCard label="Não realizadas" value={notRealized} hint="Com justificação obrigatória" icon={XCircle} tone="rose" loading={loading} />
-        <StatCard label="Transferidos" value={transferredMembers} hint={`${inactiveMembers} membros inactivos`} icon={UserCheck} tone="slate" loading={loading} />
-        <StatCard label="Requer atenção" value={attentionCount} hint="Revisões, relatórios e contas" icon={AlertTriangle} tone="rose" loading={loading} />
+        <StatCard to="/app/actividades" label="Pendentes" value={pending} hint="Actividades por executar" icon={Clock3} tone="amber" loading={loading} />
+        <StatCard to="/app/actividades" label="Não realizadas" value={notRealized} hint="Com justificação obrigatória" icon={XCircle} tone="rose" loading={loading} />
+        <StatCard to="/app/membros" label="Transferidos" value={transferredMembers} hint={`${inactiveMembers} membros inactivos`} icon={UserCheck} tone="slate" loading={loading} />
+        <StatCard to="/app/decisoes" label="Requer atenção" value={attentionCount} hint="Revisões, relatórios e contas" icon={AlertTriangle} tone="rose" loading={loading} />
       </div>
 
       {/* Charts row */}
@@ -528,9 +530,9 @@ export function DashboardPage() {
         </Panel>
       )}
 
-      <p className="pb-2 text-center text-[10.5px] text-slate-400">
-        JIMUR CONECT · Os indicadores M.E.O. oficiais permanecem pendentes de validação do Manual de Estatística DDJL 2022.
-      </p>
+       <p className="pb-2 text-center text-[10.5px] text-slate-400">
+         JIMUR CONECT · Os indicadores de membros seguem o rol e os campos do M.E.O.; consulte o mapa estatístico para a leitura oficial.
+       </p>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { LucideIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { cn } from '../../lib/cn';
 
 const tones = {
@@ -17,6 +18,7 @@ export function StatCard({
   icon: Icon,
   tone = 'emerald',
   loading,
+  to,
 }: {
   label: string;
   value: React.ReactNode;
@@ -24,10 +26,11 @@ export function StatCard({
   icon: LucideIcon;
   tone?: keyof typeof tones;
   loading?: boolean;
+  to?: string;
 }) {
   const t = tones[tone];
-  return (
-    <div className="group relative overflow-hidden rounded-2xl border border-[var(--border)] bg-white p-5 shadow-[var(--shadow-sm)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]">
+  const content = (
+    <>
       <span className={cn('absolute inset-x-0 top-0 h-[3px] opacity-70', t.accent)} />
       <div className="flex items-start justify-between gap-3">
         <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-slate-500">{label}</p>
@@ -39,6 +42,9 @@ export function StatCard({
         {loading ? <span className="inline-block h-8 w-16 animate-pulse rounded bg-slate-100" /> : value}
       </p>
       {hint && <p className="mt-2 text-xs leading-relaxed text-slate-500">{hint}</p>}
-    </div>
+      {to && <span className="mt-3 inline-flex text-[10.5px] font-semibold text-[var(--primary)] opacity-0 transition-opacity group-hover:opacity-100">Abrir detalhe →</span>}
+    </>
   );
+  const className = "group relative block overflow-hidden rounded-2xl border border-[var(--border)] bg-white p-5 shadow-[var(--shadow-sm)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]";
+  return to ? <Link to={to} className={className} aria-label={`Abrir ${label}`}>{content}</Link> : <div className={className}>{content}</div>;
 }

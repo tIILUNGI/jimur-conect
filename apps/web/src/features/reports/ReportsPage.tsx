@@ -1,5 +1,5 @@
 ﻿import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { FileBarChart, Download, Plus, Search, FileText, CheckCircle2, Clock3, RotateCcw, ArrowRight } from 'lucide-react';
+import { FileBarChart, Download, Plus, Search, FileText, CheckCircle2, Clock3, RotateCcw, ArrowRight, Printer, FileDown } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell } from 'recharts';
 import { api } from '../../lib/api';
 import { useAuth } from '../authentication/AuthContext';
@@ -82,6 +82,22 @@ export function ReportsPage() {
     }
   }
 
+  function printReports() {
+    window.print();
+  }
+
+  function exportWord() {
+    const rows = reports.map((report) => `<tr><td>${report.title}</td><td>${report.type}</td><td>${STATUS_LABEL[report.status] || report.status}</td><td>${report.committee?.name || ''}</td><td>${report.periodStart ? formatDate(report.periodStart) : ''}</td></tr>`).join('');
+    const html = `<html><head><meta charset="utf-8"><title>Relatórios JIMUR</title><style>body{font-family:Arial;color:#17251f}h1{color:#176b55}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd8d1;padding:8px;text-align:left}</style></head><body><h1>Relatórios institucionais — JIMUR</h1><p>Exportado em ${new Date().toLocaleDateString('pt-AO')}</p><table><thead><tr><th>Título</th><th>Tipo</th><th>Estado</th><th>Órgão</th><th>Período</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+    const blob = new Blob([html], { type: 'application/msword;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'relatorios-jimur.doc';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   const counts = useMemo(() => ({
     draft: reports.filter((report) => report.status === 'DRAFT').length,
     submitted: reports.filter((report) => report.status === 'SUBMITTED').length,
@@ -110,8 +126,10 @@ export function ReportsPage() {
         title="Relatórios institucionais"
         subtitle="Consolidação dos relatórios de comissões, secretariado, tesouraria e mapas de apoio à decisão."
         meta={<><span className="inline-flex items-center gap-1.5"><FileText size={12} /> {reports.length} relatórios</span><span className="inline-flex items-center gap-1.5"><Clock3 size={12} /> {counts.submitted} aguardam apreciação</span></>}
-        actions={<>
-          <Button variant="secondary" onClick={() => void exportCsv()}><Download size={15} /> Exportar CSV</Button>
+         actions={<>
+           <Button variant="secondary" onClick={() => void exportCsv()}><Download size={15} /> CSV</Button>
+           <Button variant="secondary" onClick={exportWord}><FileDown size={15} /> Word</Button>
+           <Button variant="secondary" onClick={printReports}><Printer size={15} /> PDF</Button>
           {canManage && <Button onClick={() => setShowForm((value) => !value)}>{showForm ? 'Fechar' : <><Plus size={16} /> Novo relatório</>}</Button>}
         </>}
       />

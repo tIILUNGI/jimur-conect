@@ -33,10 +33,7 @@ import { SubstitutionPage } from '../features/vice-director/SubstitutionPage';
 import { RecommendationsPage } from '../features/vice-director/RecommendationsPage';
 import { ClassesOverviewPage } from '../features/vice-director/ClassesOverviewPage';
 import { QuotasPage } from '../features/treasury/QuotasPage';
-import { CampaignsPage } from '../features/treasury/CampaignsPage';
-import { FundsPage } from '../features/treasury/FundsPage';
 import { ReceiptsPage } from '../features/treasury/ReceiptsPage';
-import { PaymentRequestsPage } from '../features/treasury/PaymentRequestsPage';
 import { AccountabilityPage } from '../features/treasury/AccountabilityPage';
 
 export function App() {
@@ -67,22 +64,23 @@ export function App() {
             <Route path="historico-direccao" element={<SubstitutionPage />} />
             <Route path="secretariado" element={<Navigate to="/app/reunioes" replace />} />
             <Route path="tesouraria" element={<FinancePage />} />
-            <Route path="tesouraria/receitas" element={<FinancePage />} />
-            <Route path="tesouraria/despesas" element={<FinancePage />} />
-            <Route path="tesouraria/caixa" element={<FinancePage />} />
-            <Route path="tesouraria/fundos" element={<FundsPage />} />
+            <Route path="tesouraria/receitas" element={<Navigate to="/app/tesouraria?tipo=INCOME" replace />} />
+            <Route path="tesouraria/despesas" element={<Navigate to="/app/tesouraria?tipo=EXPENSE" replace />} />
+            <Route path="tesouraria/caixa" element={<Navigate to="/app/tesouraria" replace />} />
+            <Route path="tesouraria/fundos" element={<Navigate to="/app/tesouraria" replace />} />
             <Route path="tesouraria/quotas" element={<QuotasPage />} />
-            <Route path="tesouraria/historico-pagamentos" element={<FinancePage />} />
-            <Route path="tesouraria/campanhas" element={<CampaignsPage />} />
-            <Route path="tesouraria/solicitacoes" element={<PaymentRequestsPage />} />
-            <Route path="tesouraria/autorizacoes" element={<PaymentRequestsPage />} />
-            <Route path="tesouraria/recibos" element={<ReceiptsPage />} />
+            <Route path="tesouraria/historico-pagamentos" element={<Navigate to="/app/tesouraria" replace />} />
+            <Route path="tesouraria/campanhas" element={<Navigate to="/app/tesouraria" replace />} />
+            <Route path="tesouraria/solicitacoes" element={<Navigate to="/app/tesouraria" replace />} />
+            <Route path="tesouraria/autorizacoes" element={<Navigate to="/app/tesouraria" replace />} />
+            <Route path="tesouraria/recibos" element={<Navigate to="/app/tesouraria/comprovativos" replace />} />
             <Route path="tesouraria/comprovativos" element={<ReceiptsPage />} />
-            <Route path="tesouraria/prestacao/trimestral" element={<AccountabilityPage period="trimestral" />} />
-            <Route path="tesouraria/prestacao/semestral" element={<AccountabilityPage period="semestral" />} />
-            <Route path="tesouraria/prestacao/anual" element={<AccountabilityPage period="anual" />} />
+            <Route path="tesouraria/prestacao" element={<AccountabilityPage />} />
+            <Route path="tesouraria/prestacao/trimestral" element={<Navigate to="/app/tesouraria/prestacao?periodo=trimestral" replace />} />
+            <Route path="tesouraria/prestacao/semestral" element={<Navigate to="/app/tesouraria/prestacao?periodo=semestral" replace />} />
+            <Route path="tesouraria/prestacao/anual" element={<Navigate to="/app/tesouraria/prestacao?periodo=anual" replace />} />
             <Route path="orcamento" element={<BudgetPage />} />
-            <Route path="orcamento/execucao" element={<BudgetPage />} />
+            <Route path="orcamento/execucao" element={<Navigate to="/app/orcamento" replace />} />
             <Route path="patrimonio" element={<AssetsPage />} />
             <Route path="estatistica" element={<StatisticsPage />} />
             <Route path="relatorios" element={<ReportsPage />} />

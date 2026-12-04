@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { CalendarDays, Plus, FileText, MapPin, Users, CheckCircle2, Clock3, ChevronRight, PenLine } from 'lucide-react';
+import { CalendarDays, Plus, FileText, MapPin, Users, CheckCircle2, Clock3, ChevronRight, PenLine, UserPlus } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useAuth } from '../authentication/AuthContext';
 import { ModuleHeader } from '../../components/ui/ModuleHeader';
@@ -25,7 +25,9 @@ export function MeetingsPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [showMeetingForm, setShowMeetingForm] = useState(false);
   const [showMinutesForm, setShowMinutesForm] = useState(false);
-  const [meetingForm, setMeetingForm] = useState({ title: '', date: '', location: '', agenda: '' });
+  const [attendanceMeeting, setAttendanceMeeting] = useState<any | null>(null);
+  const [attendanceForm, setAttendanceForm] = useState({ name: '', role: '', present: true, notes: '' });
+  const [meetingForm, setMeetingForm] = useState({ title: '', meetingType: 'ORDINARY', date: '', location: '', agenda: '', notes: '' });
   const [minutesForm, setMinutesForm] = useState({ meetingId: '', title: '', content: '', status: 'DRAFT' });
 
   async function load() {
@@ -48,7 +50,7 @@ export function MeetingsPage() {
     setNotice(null);
     try {
       await api.post('/meetings', meetingForm);
-      setMeetingForm({ title: '', date: '', location: '', agenda: '' });
+       setMeetingForm({ title: '', meetingType: 'ORDINARY', date: '', location: '', agenda: '', notes: '' });
       setShowMeetingForm(false);
       setNotice('Reunião registada na agenda institucional.');
       await load();
@@ -72,6 +74,22 @@ export function MeetingsPage() {
     } catch (e: any) {
       const message = e?.response?.data?.message;
       setError(Array.isArray(message) ? message.join(' ') : message || 'Erro ao registar acta.');
+    }
+  }
+
+  async function addAttendance(e: FormEvent) {
+    e.preventDefault();
+    if (!attendanceMeeting) return;
+    try {
+      await api.post(`/meetings/${attendanceMeeting.id}/attendance`, attendanceForm);
+      setAttendanceForm({ name: '', role: '', present: true, notes: '' });
+      setNotice('Presença registada.');
+      await load();
+      const { data } = await api.get(`/meetings/${attendanceMeeting.id}`);
+      setAttendanceMeeting(data);
+    } catch (e: any) {
+      const message = e?.response?.data?.message;
+      setError(Array.isArray(message) ? message.join(' ') : message || 'Erro ao registar presença.');
     }
   }
 
@@ -132,9 +150,17 @@ export function MeetingsPage() {
         <Panel title="Agendar reunião" subtitle="A reunião ficará imediatamente visível no calendário institucional.">
           <form onSubmit={createMeeting} className="grid gap-3 sm:grid-cols-2">
             <Input placeholder="Título da reunião *" value={meetingForm.title} onChange={(event) => setMeetingForm({ ...meetingForm, title: event.target.value })} required />
+            <select value={meetingForm.meetingType} onChange={(event) => setMeetingForm({ ...meetingForm, meetingType: event.target.value })}>
+              <option value="ORDINARY">Ordinária</option>
+              <option value="EXTRAORDINARY">Extraordinária</option>
+              <option value="DIRECTIVE">Corpo Directivo</option>
+              <option value="LOCAL_ASSEMBLY">Assembleia Local</option>
+              <option value="OTHER">Outra</option>
+            </select>
             <Input type="datetime-local" value={meetingForm.date} onChange={(event) => setMeetingForm({ ...meetingForm, date: event.target.value })} required />
             <Input placeholder="Local" value={meetingForm.location} onChange={(event) => setMeetingForm({ ...meetingForm, location: event.target.value })} />
             <Input placeholder="Ordem de trabalhos" value={meetingForm.agenda} onChange={(event) => setMeetingForm({ ...meetingForm, agenda: event.target.value })} />
+            <Input placeholder="Observações" value={meetingForm.notes} onChange={(event) => setMeetingForm({ ...meetingForm, notes: event.target.value })} />
             <div className="flex gap-2 sm:col-span-2">
               <Button type="submit">Guardar reunião</Button>
               <Button type="button" variant="ghost" onClick={() => setShowMeetingForm(false)}>Cancelar</Button>
@@ -170,6 +196,21 @@ export function MeetingsPage() {
         </Panel>
       )}
 
+      {attendanceMeeting && (
+        <Panel title={`Presenças — ${attendanceMeeting.title}`} subtitle="Registe os participantes e indique quem esteve presente.">
+          <form onSubmit={addAttendance} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Input placeholder="Nome do participante *" value={attendanceForm.name} onChange={(event) => setAttendanceForm({ ...attendanceForm, name: event.target.value })} required />
+            <Input placeholder="Função / órgão" value={attendanceForm.role} onChange={(event) => setAttendanceForm({ ...attendanceForm, role: event.target.value })} />
+            <label className="flex items-center gap-2 rounded-xl border border-[var(--border)] px-3 text-sm"><input type="checkbox" checked={attendanceForm.present} onChange={(event) => setAttendanceForm({ ...attendanceForm, present: event.target.checked })} /> Presente</label>
+            <Input placeholder="Observação" value={attendanceForm.notes} onChange={(event) => setAttendanceForm({ ...attendanceForm, notes: event.target.value })} />
+            <div className="flex gap-2 sm:col-span-2 lg:col-span-4"><Button type="submit"><UserPlus size={14} /> Registar presença</Button><Button type="button" variant="ghost" onClick={() => setAttendanceMeeting(null)}>Fechar</Button></div>
+          </form>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {(attendanceMeeting.attendance || []).map((person: any) => <div key={person.id} className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-[11.5px]"><span className="font-medium text-slate-700">{person.name}{person.role ? ` · ${person.role}` : ''}</span><Badge tone={person.present ? 'green' : 'red'}>{person.present ? 'Presente' : 'Ausente'}</Badge></div>)}
+          </div>
+        </Panel>
+      )}
+
       {tab === 'meetings' && (
         <Panel title="Agenda de reuniões" subtitle="Reuniões do Corpo Executivo, secretarias e comissões" bodyClassName="p-0">
           {loading ? (
@@ -197,17 +238,19 @@ export function MeetingsPage() {
                         <span className="inline-flex items-center gap-1"><Users size={11} /> {meeting._count?.attendance || 0} presenças</span>
                         <span className="inline-flex items-center gap-1"><FileText size={11} /> {meeting._count?.minutes || 0} actas</span>
                       </div>
-                      {meeting.agenda && <p className="mt-1 line-clamp-1 text-[11px] text-slate-400">{meeting.agenda}</p>}
+                       {meeting.meetingType && <p className="mt-1 text-[10.5px] font-semibold uppercase tracking-wide text-slate-400">{meeting.meetingType}</p>}
+                       {meeting.agenda && <p className="mt-1 line-clamp-1 text-[11px] text-slate-400">{meeting.agenda}</p>}
                     </div>
-                    {canManage && (
-                      <Button
-                        variant="secondary"
-                        className="px-3 py-1.5 text-[11.5px]"
-                        onClick={() => { setMinutesForm({ ...minutesForm, meetingId: meeting.id, title: `Acta — ${meeting.title}` }); setTab('minutes'); setShowMinutesForm(true); }}
-                      >
-                        <PenLine size={13} /> Acta
-                      </Button>
-                    )}
+                      {canManage && (
+                        <div className="flex gap-1.5">
+                          <Button variant="secondary" className="px-3 py-1.5 text-[11.5px]" onClick={async () => { const { data } = await api.get(`/meetings/${meeting.id}`); setAttendanceMeeting(data); }}>
+                            <Users size={13} /> Presenças
+                          </Button>
+                          <Button variant="secondary" className="px-3 py-1.5 text-[11.5px]" onClick={() => { setMinutesForm({ ...minutesForm, meetingId: meeting.id, title: `Acta — ${meeting.title}` }); setTab('minutes'); setShowMinutesForm(true); }}>
+                            <PenLine size={13} /> Acta
+                          </Button>
+                        </div>
+                      )}
                   </div>
                 );
               })}

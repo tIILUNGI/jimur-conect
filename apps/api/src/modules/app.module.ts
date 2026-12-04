@@ -10,6 +10,7 @@ import { MembersModule } from '../members/members.module';
 import { ActivitiesModule } from '../activities/activities.module';
 import { SecretariatModule } from '../secretariat/secretariat.module';
 import { FinanceModule } from '../finance/finance.module';
+import { QuotasModule } from '../quotas/quotas.module';
 import { AssetsModule } from '../assets/assets.module';
 import { ReportsModule } from '../reports/reports.module';
 import { NotificationsModule } from '../notifications/notifications.module';
@@ -37,6 +38,7 @@ class HealthController {
     }),
     PrismaModule, AuditModule, AuthModule, UsersModule, OrganizationModule,
     MembersModule, ActivitiesModule, SecretariatModule, FinanceModule,
+    QuotasModule,
     AssetsModule, ReportsModule, NotificationsModule, StatisticsModule, DashboardModule, UploadsModule,
   ],
   controllers: [HealthController],
