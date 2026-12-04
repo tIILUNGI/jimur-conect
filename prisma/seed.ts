@@ -191,7 +191,7 @@ async function main() {
   }
 
   await bootstrapUser('ADMIN_BOOTSTRAP_DIRECTOR', ROLE_CODES.DIRECTOR, 'Director JIMUR');
-  await bootstrapUser('ADMIN_BOOTSTRAP_SECRETARIO', ROLE_CODES.SECRETARIO_EXECUTIVO, 'Secretário Executivo JIMUR');
+  await bootstrapUser('ADMIN_BOOTSTRAP_SECRETARIO', ROLE_CODES.SECRETARIO_EXECUTIVO, 'Ebenezer Cangondo');
   console.log('[SEED] Concluído.');
 }
 

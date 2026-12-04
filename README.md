@@ -249,7 +249,7 @@ ADMIN_BOOTSTRAP_DIRECTOR_PASSWORD=ALTERAR_PALAVRA_PASSE_FORTE
 ADMIN_BOOTSTRAP_DIRECTOR_NAME=Director JIMUR
 ADMIN_BOOTSTRAP_SECRETARIO_EMAIL=secretario@exemplo.local
 ADMIN_BOOTSTRAP_SECRETARIO_PASSWORD=ALTERAR_PALAVRA_PASSE_FORTE
-ADMIN_BOOTSTRAP_SECRETARIO_NAME=Secretário Executivo JIMUR
+ADMIN_BOOTSTRAP_SECRETARIO_NAME=Ebenezer Cangondo
 ```
 
 > Em produção, substituir todos os segredos, restringir origens, configurar HTTPS/cookies seguros, storage privado e políticas de backup.
