@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { History, Search, ShieldCheck, AlertTriangle, Activity, Download, Filter, UserCog } from 'lucide-react';
 import { api } from '../../lib/api';
 import { ModuleHeader } from '../../components/ui/ModuleHeader';
@@ -17,7 +17,7 @@ export function AuditPage() {
   const [outcome, setOutcome] = useState('ALL');
   const [limit, setLimit] = useState(100);
 
-  async function load() {
+  const load = useCallback(async () => {
     setError(null);
     setLoading(true);
     try {
@@ -28,9 +28,9 @@ export function AuditPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [limit]);
 
-  useEffect(() => { void load(); }, [limit]);
+  useEffect(() => { void load(); }, [load]);
 
   const actions = useMemo(() => new Set(logs.map((log) => log.action)), [logs]);
   const filtered = logs.filter((log) => {

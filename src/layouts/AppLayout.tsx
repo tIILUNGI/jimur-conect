@@ -162,19 +162,23 @@ export function AppLayout() {
   const navigate = useNavigate();
 
   const roleCodes = (user?.roles || []).map((r: any) => r.code);
-  const baseGroups = roleCodes.includes('VICE_DIRECTOR')
-    ? viceDirectorGroups()
-    : roleCodes.includes('SECRETARIO_EXECUTIVO')
-      ? secretaryGroups()
-    : roleCodes.includes('TESOUREIRO')
-      ? treasurerGroups()
-      : directorGroups();
+  const roleKey = roleCodes.join(',');
+  const baseGroups = useMemo(() => {
+    const roles = new Set(roleKey ? roleKey.split(',') : []);
+    return roles.has('VICE_DIRECTOR')
+      ? viceDirectorGroups()
+      : roles.has('SECRETARIO_EXECUTIVO')
+        ? secretaryGroups()
+        : roles.has('TESOUREIRO')
+          ? treasurerGroups()
+          : directorGroups();
+  }, [roleKey]);
 
   const visibleGroups = useMemo(
     () => baseGroups
       .map((group) => ({ ...group, items: group.items.filter((item) => !item.permission || user?.permissions.includes(item.permission)) }))
       .filter((group) => group.items.length > 0),
-    [user, roleCodes.join(',')],
+    [user, baseGroups],
   );
   const visibleItems = useMemo(() => visibleGroups.flatMap((group) => group.items), [visibleGroups]);
 

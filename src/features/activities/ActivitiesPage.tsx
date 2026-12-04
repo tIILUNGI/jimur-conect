@@ -1,4 +1,4 @@
-﻿import { FormEvent, useEffect, useMemo, useState } from 'react';
+﻿import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   CalendarCheck2, ClipboardList, CheckCircle2, Clock3, AlertTriangle, Plus, Search, X,
@@ -43,7 +43,7 @@ export function ActivitiesPage() {
   const [statusForm, setStatusForm] = useState<any>({ id: '', status: 'REALIZED', effectiveDate: '', resultSummary: '', objectiveCompletion: '', nonRealizationReason: '' });
   const [pForm, setPForm] = useState({ title: '', type: 'ANNUAL', year: new Date().getFullYear(), semester: 1, description: '', status: 'PUBLISHED' });
 
-  async function load() {
+  const load = useCallback(async () => {
     setError(null);
     try {
       const [activityResponse, committeeResponse, programResponse] = await Promise.all([
@@ -59,9 +59,9 @@ export function ActivitiesPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [committeeFilter]);
 
-  useEffect(() => { void load(); }, [committeeFilter]);
+  useEffect(() => { void load(); }, [load]);
   useEffect(() => { setForm((current) => ({ ...current, committeeId: committeeFilter || current.committeeId })); }, [committeeFilter]);
 
   async function create(e: FormEvent) {

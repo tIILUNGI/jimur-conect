@@ -42,7 +42,7 @@ export function ViceDirectorDashboardPage() {
     return () => { live = false; };
   }, []);
 
-  const now = new Date();
+  const now = useMemo(() => new Date(), []);
   const activities = data.activities;
   const realized = activities.filter((a) => a.executionStatus === 'REALIZED').length;
   const notRealized = activities.filter((a) => a.executionStatus === 'NOT_REALIZED').length;
@@ -64,7 +64,7 @@ export function ViceDirectorDashboardPage() {
     const done = items.filter((a) => a.executionStatus === 'REALIZED').length;
     const late = items.filter((a) => a.executionStatus === 'PENDING' && a.plannedDate && new Date(a.plannedDate) < now).length;
     return { ...c, total: items.length, done, late, progress: percent(done, items.length) };
-  }).sort((a, b) => b.late - a.late || b.total - a.total), [data.committees, activities]);
+  }).sort((a, b) => b.late - a.late || b.total - a.total), [data.committees, activities, now]);
 
   const attention = committeeStats.filter((c) => c.late > 0 || (c.total > 0 && c.progress < 40)).slice(0, 5);
 

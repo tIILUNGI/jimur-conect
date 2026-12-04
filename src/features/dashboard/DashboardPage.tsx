@@ -133,7 +133,7 @@ function DirectorDashboardPage() {
   const reports: any[] = Array.isArray(data.reports) ? data.reports : [];
   const committees: any[] = Array.isArray(data.committees) ? data.committees : [];
   const users: any[] = Array.isArray(data.users) ? data.users : [];
-  const transactions: any[] = Array.isArray(data.transactions) ? data.transactions : [];
+  const transactions: any[] = useMemo(() => Array.isArray(data.transactions) ? data.transactions : [], [data.transactions]);
   const audit: any[] = Array.isArray(data.audit) ? data.audit : [];
 
   const inPeriod = (value?: string | null) => !value || new Date(value) >= periodStart;

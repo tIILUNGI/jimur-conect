@@ -91,7 +91,7 @@ export function BudgetPage() {
   }
 
   const selected = budgets.find((budget) => budget.id === selectedId) || null;
-  const items = selected?.items || [];
+  const items = useMemo(() => selected?.items || [], [selected?.items]);
 
   const totals = useMemo(() => {
     const plannedIncome = items.filter((item: any) => item.type === 'INCOME').reduce((sum: number, item: any) => sum + Number(item.plannedAmount || 0), 0);

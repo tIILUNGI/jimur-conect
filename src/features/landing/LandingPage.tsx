@@ -1,6 +1,7 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Mail, Menu, Play, Quote, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { gallery } from './gallery.data';
 
 const photoVerses = [
   { reference: 'Salmos 133:1', verse: 'Oh! quão bom e quão suave é que os irmãos vivam em união.' },
@@ -47,35 +48,6 @@ const programmes = [
   ['Acção social', 'Serviço e cuidado com a comunidade, colocando a fé em prática.'],
 ];
 
-export const gallery = [
-  '/images/corpo-executivo.jpg',
-  '/images/Executivo.jpeg',
-  '/images/gallery-1.jpeg',
-  '/images/gallery-2.jpeg',
-  '/images/gallery-3.jpeg',
-  '/images/gallery-4.jpeg',
-  '/images/gallery-5.jpeg',
-  '/images/hero-1.jpeg',
-  '/images/hero-2.jpeg',
-  '/images/hero-3.jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.55.56 (1).jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.55.56.jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.55.57 (1).jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.55.57.jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.55.58 (1).jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.55.59 (1).jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.55.59.jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.56.00.jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.58.20 (1).jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.58.20.jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.58.21 (1).jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.58.21.jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.58.22 (1).jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.58.22.jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.58.23.jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.58.24 (1).jpeg',
-  '/images/WhatsApp Image 2026-12-03 at 23.58.24.jpeg',
-];
 
 const weeklyProgram = [
   ['Domingo', 'Culto dos Adolescentes', '09:00'],

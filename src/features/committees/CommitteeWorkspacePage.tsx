@@ -1,4 +1,4 @@
-﻿import { FormEvent, useEffect, useMemo, useState } from 'react';
+﻿import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { useAuth } from '../authentication/AuthContext';
@@ -36,7 +36,7 @@ export function CommitteeWorkspacePage() {
   const [documentForm, setDocumentForm] = useState({ title: '', category: 'PLANO', year: new Date().getFullYear().toString(), semester: '1', activityId: '', filePath: '', notes: '' });
   const [messageForm, setMessageForm] = useState({ subject: '', content: '' });
 
-  async function load() {
+  const load = useCallback(async () => {
     if (!id) return;
     setError(null);
     try {
@@ -54,8 +54,8 @@ export function CommitteeWorkspacePage() {
         try { const u = await api.get('/users'); setUsers(u.data); } catch { /* ignore */ }
       }
     } catch (e: any) { setError(e?.response?.data?.message || 'Erro ao carregar espaço da comissão.'); }
-  }
-  useEffect(() => { void load(); }, [id, canManageMembers]);
+  }, [id, canManageMembers]);
+  useEffect(() => { void load(); }, [load]);
 
   async function addMember(e: FormEvent) {
     e.preventDefault(); if (!id) return;

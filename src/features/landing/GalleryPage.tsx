@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { gallery } from './LandingPage';
+import { gallery } from './gallery.data';
 
 export function GalleryPage() {
   const [selected, setSelected] = useState<number | null>(null);

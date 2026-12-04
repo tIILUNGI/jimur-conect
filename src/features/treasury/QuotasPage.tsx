@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { HandCoins, Users, CheckCircle2, Clock3, Search, Check, X, AlertTriangle } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useAuth } from '../authentication/AuthContext';
@@ -40,7 +40,7 @@ export function QuotasPage() {
   const [filter, setFilter] = useState<'ALL' | 'PAID' | 'PENDING' | 'BOARD'>('ALL');
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -51,9 +51,9 @@ export function QuotasPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [year]);
 
-  useEffect(() => { void load(); }, [year]);
+  useEffect(() => { void load(); }, [load]);
 
   async function markPaid(memberId: string) {
     setBusyId(memberId);
