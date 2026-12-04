@@ -8,6 +8,8 @@ const tones = {
   blue: 'bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-600/15',
 };
 
-export function Badge({ children, tone = 'default' }: { children: React.ReactNode; tone?: keyof typeof tones }) {
+export type BadgeTone = keyof typeof tones;
+
+export function Badge({ children, tone = 'default' }: { children: React.ReactNode; tone?: BadgeTone }) {
   return <span className={cn('inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide', tones[tone])}>{children}</span>;
 }

@@ -1,160 +1,423 @@
-﻿import { FormEvent, useEffect, useState } from 'react';
+﻿import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import {
+  CalendarCheck2, ClipboardList, CheckCircle2, Clock3, AlertTriangle, Plus, Search, X,
+  ThumbsUp, RotateCcw, Target, CalendarDays, Megaphone, ListChecks,
+} from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell } from 'recharts';
 import { api } from '../../lib/api';
 import { useAuth } from '../authentication/AuthContext';
-import { Card } from '../../components/ui/Card';
-import { PageHeader } from '../../components/ui/PageHeader';
+import { ModuleHeader } from '../../components/ui/ModuleHeader';
+import { Panel } from '../../components/ui/Panel';
+import { StatCard } from '../../components/ui/StatCard';
+import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
-import { Badge } from '../../components/ui/Badge';
+import { Badge, BadgeTone } from '../../components/ui/Badge';
+import { formatDate, percent } from '../../lib/format';
+
+const REVIEW_TONE: Record<string, BadgeTone> = { VALIDATED: 'green', RETURNED: 'red', SUBMITTED: 'amber', DRAFT: 'default' };
+const REVIEW_LABEL: Record<string, string> = { VALIDATED: 'Aprovada', RETURNED: 'Devolvida', SUBMITTED: 'Aguarda aprovação', DRAFT: 'Rascunho' };
+const EXEC_TONE: Record<string, BadgeTone> = { REALIZED: 'green', NOT_REALIZED: 'red', PENDING: 'amber' };
+const EXEC_LABEL: Record<string, string> = { REALIZED: 'Realizada', NOT_REALIZED: 'Não realizada', PENDING: 'Pendente' };
 
 export function ActivitiesPage() {
   const { user } = useAuth();
   const canReview = !!user?.permissions.includes('activities.review');
+  const canManage = !!user?.permissions.includes('activities.manage');
   const [searchParams] = useSearchParams();
   const committeeFilter = searchParams.get('committeeId') || '';
   const [items, setItems] = useState<any[]>([]);
   const [committees, setCommittees] = useState<any[]>([]);
   const [programs, setPrograms] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [showForm, setShowForm] = useState(false);
+  const [showProgramForm, setShowProgramForm] = useState(false);
+  const [showStatusForm, setShowStatusForm] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ committeeId: committeeFilter, programId: '', title: '', type: 'PLANNED', plannedDate: '', objective: '', target: '' });
   const [statusForm, setStatusForm] = useState<any>({ id: '', status: 'REALIZED', effectiveDate: '', resultSummary: '', objectiveCompletion: '', nonRealizationReason: '' });
   const [pForm, setPForm] = useState({ title: '', type: 'ANNUAL', year: new Date().getFullYear(), semester: 1, description: '', status: 'PUBLISHED' });
 
   async function load() {
+    setError(null);
     try {
-      const [a, c, p] = await Promise.all([
+      const [activityResponse, committeeResponse, programResponse] = await Promise.all([
         api.get('/activities', { params: committeeFilter ? { committeeId: committeeFilter } : undefined }),
         api.get('/committees'),
         api.get('/activities/programs'),
       ]);
-      setItems(a.data); setCommittees(c.data); setPrograms(p.data);
-    } catch (e: any) { setError(e?.response?.data?.message || 'Erro ao carregar actividades.'); }
+      setItems(Array.isArray(activityResponse.data) ? activityResponse.data : []);
+      setCommittees(Array.isArray(committeeResponse.data) ? committeeResponse.data : []);
+      setPrograms(Array.isArray(programResponse.data) ? programResponse.data : []);
+    } catch (e: any) {
+      setError(e?.response?.data?.message || 'Erro ao carregar actividades.');
+    } finally {
+      setLoading(false);
+    }
   }
+
   useEffect(() => { void load(); }, [committeeFilter]);
-  useEffect(() => { setForm((f) => ({ ...f, committeeId: committeeFilter || f.committeeId })); }, [committeeFilter]);
+  useEffect(() => { setForm((current) => ({ ...current, committeeId: committeeFilter || current.committeeId })); }, [committeeFilter]);
 
   async function create(e: FormEvent) {
-    e.preventDefault(); setError(null); setNotice(null);
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    setNotice(null);
     try {
       await api.post('/activities', { ...form, plannedDate: form.plannedDate || undefined, programId: form.programId || undefined });
-      setNotice(canReview ? 'Actividade criada e aprovada.' : 'Actividade criada e enviada para aprovação do Secretário Executivo.');
+      setNotice(canReview ? 'Actividade criada e aprovada.' : 'Actividade criada e enviada para aprovação.');
       setForm({ committeeId: committeeFilter, programId: '', title: '', type: 'PLANNED', plannedDate: '', objective: '', target: '' });
-      setShowForm(false); await load();
-    } catch (e: any) { setError(e?.response?.data?.message || 'Erro ao criar actividade.'); }
+      setShowForm(false);
+      await load();
+    } catch (e: any) {
+      setError(e?.response?.data?.message || 'Erro ao criar actividade.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function createProgram(e: FormEvent) {
-    e.preventDefault(); setError(null); setNotice(null);
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    setNotice(null);
     try {
       await api.post('/activities/programs', { ...pForm, year: Number(pForm.year), semester: pForm.type === 'SEMESTRAL' ? Number(pForm.semester) : undefined });
       setNotice('Programa de actividades criado.');
       setPForm({ title: '', type: 'ANNUAL', year: new Date().getFullYear(), semester: 1, description: '', status: 'PUBLISHED' });
+      setShowProgramForm(false);
       await load();
-    } catch (e: any) { setError(e?.response?.data?.message || 'Erro ao criar programa.'); }
+    } catch (e: any) {
+      setError(e?.response?.data?.message || 'Erro ao criar programa.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function review(id: string, reviewStatus: 'VALIDATED' | 'RETURNED') {
-    setError(null); setNotice(null);
-    try { await api.post(`/activities/${id}/review-status`, { reviewStatus }); setNotice(reviewStatus === 'VALIDATED' ? 'Actividade aprovada.' : 'Actividade devolvida para revisão.'); await load(); }
-    catch (e: any) { setError(e?.response?.data?.message || 'Erro ao actualizar revisão.'); }
+    setError(null);
+    setNotice(null);
+    try {
+      await api.post(`/activities/${id}/review-status`, { reviewStatus });
+      setNotice(reviewStatus === 'VALIDATED' ? 'Actividade aprovada.' : 'Actividade devolvida para revisão.');
+      await load();
+    } catch (e: any) {
+      setError(e?.response?.data?.message || 'Erro ao actualizar a revisão.');
+    }
   }
 
   async function changeStatus(e: FormEvent) {
-    e.preventDefault(); setError(null); setNotice(null);
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    setNotice(null);
     try {
       const payload: any = { status: statusForm.status };
-      if (statusForm.status === 'REALIZED') { payload.effectiveDate = statusForm.effectiveDate; payload.resultSummary = statusForm.resultSummary; payload.objectiveCompletion = Number(statusForm.objectiveCompletion); }
+      if (statusForm.status === 'REALIZED') {
+        payload.effectiveDate = statusForm.effectiveDate;
+        payload.resultSummary = statusForm.resultSummary;
+        payload.objectiveCompletion = Number(statusForm.objectiveCompletion);
+      }
       if (statusForm.status === 'NOT_REALIZED') payload.nonRealizationReason = statusForm.nonRealizationReason;
       await api.post(`/activities/${statusForm.id}/execution-status`, payload);
-      setNotice('Estado da actividade actualizado.'); setStatusForm({ id: '', status: 'REALIZED', effectiveDate: '', resultSummary: '', objectiveCompletion: '', nonRealizationReason: '' }); await load();
-    } catch (e: any) { const m = e?.response?.data?.message; setError(Array.isArray(m)?m.join(' '):m||'Erro ao actualizar estado.'); }
+      setNotice('Estado de execução actualizado.');
+      setStatusForm({ id: '', status: 'REALIZED', effectiveDate: '', resultSummary: '', objectiveCompletion: '', nonRealizationReason: '' });
+      setShowStatusForm(false);
+      await load();
+    } catch (e: any) {
+      const message = e?.response?.data?.message;
+      setError(Array.isArray(message) ? message.join(' ') : message || 'Erro ao actualizar o estado.');
+    } finally {
+      setSaving(false);
+    }
   }
 
-  const tone = (s: string) => s === 'REALIZED' ? 'green' : s === 'NOT_REALIZED' ? 'red' : 'amber';
-  const label = (s: string) => s === 'REALIZED' ? 'REALIZADA' : s === 'NOT_REALIZED' ? 'NÃO REALIZADA' : 'PENDENTE';
-  const reviewTone = (s: string) => s === 'VALIDATED' ? 'green' : s === 'RETURNED' ? 'red' : s === 'SUBMITTED' ? 'amber' : 'default';
-  const reviewLabel = (s: string) => s === 'VALIDATED' ? 'APROVADA' : s === 'RETURNED' ? 'DEVOLVIDA' : s === 'SUBMITTED' ? 'AGUARDA APROVAÇÃO' : 'RASCUNHO';
+  const stats = useMemo(() => ({
+    total: items.length,
+    submitted: items.filter((item) => item.reviewStatus === 'SUBMITTED').length,
+    validated: items.filter((item) => item.reviewStatus === 'VALIDATED').length,
+    realized: items.filter((item) => item.executionStatus === 'REALIZED').length,
+    pending: items.filter((item) => item.executionStatus === 'PENDING').length,
+    notRealized: items.filter((item) => item.executionStatus === 'NOT_REALIZED').length,
+  }), [items]);
+
+  const execution = percent(stats.realized, stats.total);
   const chartData = [
-    { name: 'Pendentes', value: items.filter(a => a.executionStatus === 'PENDING').length, fill: '#d97706' },
-    { name: 'Realizadas', value: items.filter(a => a.executionStatus === 'REALIZED').length, fill: '#1a6b57' },
-    { name: 'Não realizadas', value: items.filter(a => a.executionStatus === 'NOT_REALIZED').length, fill: '#dc2626' },
+    { name: 'Pendentes', value: stats.pending, fill: '#d97706' },
+    { name: 'Realizadas', value: stats.realized, fill: '#1a6b57' },
+    { name: 'Não realizadas', value: stats.notRealized, fill: '#dc2626' },
   ];
+
+  const filtered = items.filter((activity) => {
+    const haystack = `${activity.title} ${activity.committee?.name || ''} ${activity.program?.title || ''}`.toLowerCase();
+    const matchesQuery = haystack.includes(query.trim().toLowerCase());
+    const matchesStatus = statusFilter === 'ALL' || activity.executionStatus === statusFilter;
+    return matchesQuery && matchesStatus;
+  });
+
+  const validatedItems = items.filter((activity) => activity.reviewStatus === 'VALIDATED');
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Actividades e Programas" subtitle="Programas anuais/semestrais do Secretariado Executivo e actividades das comissões. Actividades de comissões aguardam aprovação antes da execução." actions={<Button onClick={()=>setShowForm(v=>!v)}>{showForm?'Fechar':'Nova actividade'}</Button>} />
+      <ModuleHeader
+        icon={CalendarCheck2}
+        eyebrow="Programação institucional"
+        title="Actividades e programas"
+        subtitle="Programas anuais e semestrais do Secretariado Executivo e actividades das secretarias. As actividades das comissões aguardam aprovação antes da execução."
+        meta={
+          <>
+            <span className="inline-flex items-center gap-1.5"><ListChecks size={12} /> {programs.length} programas</span>
+            <span className="inline-flex items-center gap-1.5"><Clock3 size={12} /> {stats.submitted} aguardam aprovação</span>
+            <span className="inline-flex items-center gap-1.5"><Target size={12} /> {execution}% de execução</span>
+          </>
+        }
+        actions={
+          <>
+            {canReview && <Button variant="secondary" onClick={() => setShowProgramForm((value) => !value)}>{showProgramForm ? <><X size={15} /> Fechar</> : <><Megaphone size={15} /> Programa</>}</Button>}
+            {canManage && <Button onClick={() => setShowForm((value) => !value)}>{showForm ? <><X size={15} /> Fechar</> : <><Plus size={16} /> Nova actividade</>}</Button>}
+          </>
+        }
+      />
+
       {notice && <div className="rounded-xl border border-emerald-200/80 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
-      {error && <div className="rounded-xl border border-red-200/80 bg-red-50 px-4 py-3 text-sm text-red-700">{String(error)}</div>}
+      {error && <div className="rounded-xl border border-red-200/80 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="p-5"><div className="text-sm text-slate-500">Programas</div><div className="mt-2 text-3xl font-bold tracking-tight">{programs.length}</div></Card>
-        <Card className="p-5"><div className="text-sm text-slate-500">Aguardam aprovação</div><div className="mt-2 text-3xl font-bold tracking-tight text-amber-700">{items.filter(a=>a.reviewStatus==='SUBMITTED').length}</div></Card>
-        <Card className="p-5"><div className="text-sm text-slate-500">Aprovadas</div><div className="mt-2 text-3xl font-bold tracking-tight text-emerald-700">{items.filter(a=>a.reviewStatus==='VALIDATED').length}</div></Card>
-        <Card className="p-5"><div className="text-sm text-slate-500">Realizadas</div><div className="mt-2 text-3xl font-bold tracking-tight text-emerald-700">{items.filter(a=>a.executionStatus==='REALIZED').length}</div></Card>
+      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Actividades registadas" value={stats.total} hint={`${programs.length} programas de suporte`} icon={ClipboardList} tone="emerald" loading={loading} />
+        <StatCard label="Aguardam aprovação" value={stats.submitted} hint="Submetidas pelas comissões" icon={Clock3} tone="amber" loading={loading} />
+        <StatCard label="Aprovadas" value={stats.validated} hint="Prontas para execução" icon={CheckCircle2} tone="sky" loading={loading} />
+        <StatCard label="Realizadas" value={stats.realized} hint={`${execution}% do total`} icon={CalendarCheck2} tone="violet" loading={loading} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
-        <Card className="p-5">
-          <h2 className="text-base font-semibold text-slate-900 mb-1">Resumo de execução</h2>
-          <p className="text-sm text-slate-500 mb-5">Distribuição das actividades por estado</p>
-          <div className="h-56"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData}><CartesianGrid strokeDasharray="3 3" stroke="#edf2ef" vertical={false} /><XAxis dataKey="name" tick={{fontSize:12,fill:"#64748b"}} axisLine={false} tickLine={false} /><YAxis allowDecimals={false} tick={{fontSize:12,fill:"#64748b"}} axisLine={false} tickLine={false} /><Tooltip cursor={{fill:"#f8fafc"}} contentStyle={{borderRadius:12,border:"1px solid #e5ebe7",boxShadow:"0 8px 24px rgba(15,26,22,0.06)"}} /><Bar dataKey="value" name="Actividades" radius={[8,8,0,0]}>{chartData.map((d,i)=><Cell key={i} fill={d.fill} />)}</Bar></BarChart></ResponsiveContainer></div>
-        </Card>
+      {showProgramForm && canReview && (
+        <Panel title="Criar programa de actividades" subtitle="Programa anual ou semestral do Secretariado Executivo.">
+          <form onSubmit={createProgram} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <Input className="lg:col-span-2" placeholder="Título do programa *" value={pForm.title} onChange={(event) => setPForm({ ...pForm, title: event.target.value })} required />
+            <select value={pForm.type} onChange={(event) => setPForm({ ...pForm, type: event.target.value })}>
+              <option value="ANNUAL">Anual</option>
+              <option value="SEMESTRAL">Semestral</option>
+            </select>
+            <Input type="number" min={2000} max={2100} value={pForm.year} onChange={(event) => setPForm({ ...pForm, year: Number(event.target.value) })} required />
+            {pForm.type === 'SEMESTRAL' && (
+              <select value={pForm.semester} onChange={(event) => setPForm({ ...pForm, semester: Number(event.target.value) })}>
+                <option value={1}>1º Semestre</option>
+                <option value={2}>2º Semestre</option>
+              </select>
+            )}
+            <select value={pForm.status} onChange={(event) => setPForm({ ...pForm, status: event.target.value })}>
+              <option value="DRAFT">Rascunho</option>
+              <option value="PUBLISHED">Publicado</option>
+              <option value="CLOSED">Fechado</option>
+            </select>
+            <Input className="lg:col-span-2" placeholder="Descrição" value={pForm.description} onChange={(event) => setPForm({ ...pForm, description: event.target.value })} />
+            <div className="flex gap-2 lg:col-span-3">
+              <Button type="submit" disabled={saving}>{saving ? 'A guardar...' : 'Guardar programa'}</Button>
+              <Button type="button" variant="ghost" onClick={() => setShowProgramForm(false)}>Cancelar</Button>
+            </div>
+          </form>
+        </Panel>
+      )}
 
-        <Card className="p-5">
-          <h2 className="text-base font-semibold text-slate-900 mb-1">Programas de actividades</h2>
-          <p className="text-sm text-slate-500 mb-5">Visíveis a todos para controlo das actividades</p>
-          <div className="space-y-2 max-h-56 overflow-auto">
-            {programs.map(p => <div key={p.id} className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/40 p-4"><div><div className="font-medium text-slate-900">{p.title}</div><div className="text-xs text-slate-500">{p.type==='ANNUAL'?'Anual':'Semestral'} · {p.year}{p.semester?` · ${p.semester}º Semestre`:''} · {p._count?.activities ?? 0} actividades</div></div><Badge tone={p.status==='PUBLISHED'?'green':'default'}>{p.status}</Badge></div>)}
-            {programs.length===0 && <div className="text-sm text-slate-500">Sem programas registados.</div>}
+      {showForm && canManage && (
+        <Panel title="Nova actividade" subtitle="A actividade será registada na secretaria seleccionada.">
+          <form onSubmit={create} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <select value={form.committeeId} onChange={(event) => setForm({ ...form, committeeId: event.target.value })} required>
+              <option value="">Secretaria / comissão *</option>
+              {committees.map((committee) => <option key={committee.id} value={committee.id}>{committee.name}</option>)}
+            </select>
+            <select value={form.programId} onChange={(event) => setForm({ ...form, programId: event.target.value })}>
+              <option value="">Programa (opcional)</option>
+              {programs.map((program) => <option key={program.id} value={program.id}>{program.title}</option>)}
+            </select>
+            <Input placeholder="Título *" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} required />
+            <select value={form.type} onChange={(event) => setForm({ ...form, type: event.target.value })}>
+              <option value="PLANNED">Programada</option>
+              <option value="ADDITIONAL">Adicional</option>
+            </select>
+            <Input type="date" value={form.plannedDate} onChange={(event) => setForm({ ...form, plannedDate: event.target.value })} />
+            <Input placeholder="Objectivo" value={form.objective} onChange={(event) => setForm({ ...form, objective: event.target.value })} />
+            <Input placeholder="Meta" value={form.target} onChange={(event) => setForm({ ...form, target: event.target.value })} />
+            <p className="self-center text-[10.5px] text-slate-400 lg:col-span-2">{canReview ? 'Como revisor, a actividade será criada como aprovada.' : 'A actividade será submetida para aprovação.'}</p>
+            <div className="flex gap-2 lg:col-span-3">
+              <Button type="submit" disabled={saving}>{saving ? 'A criar...' : 'Criar actividade'}</Button>
+              <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>Cancelar</Button>
+            </div>
+          </form>
+        </Panel>
+      )}
+
+      {showStatusForm && canManage && (
+        <Panel title="Actualizar execução" subtitle="Apenas actividades aprovadas podem ser actualizadas.">
+          <form onSubmit={changeStatus} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <select value={statusForm.id} onChange={(event) => setStatusForm({ ...statusForm, id: event.target.value })} required>
+              <option value="">Seleccionar actividade *</option>
+              {validatedItems.map((activity) => <option key={activity.id} value={activity.id}>{activity.title}</option>)}
+            </select>
+            <select value={statusForm.status} onChange={(event) => setStatusForm({ ...statusForm, status: event.target.value })}>
+              <option value="REALIZED">Realizada</option>
+              <option value="NOT_REALIZED">Não realizada</option>
+              <option value="PENDING">Pendente</option>
+            </select>
+            {statusForm.status === 'REALIZED' && (
+              <>
+                <Input type="date" value={statusForm.effectiveDate} onChange={(event) => setStatusForm({ ...statusForm, effectiveDate: event.target.value })} required />
+                <Input placeholder="Resumo / resultado *" value={statusForm.resultSummary} onChange={(event) => setStatusForm({ ...statusForm, resultSummary: event.target.value })} required />
+                <Input type="number" min={0} max={100} placeholder="Cumprimento % *" value={statusForm.objectiveCompletion} onChange={(event) => setStatusForm({ ...statusForm, objectiveCompletion: event.target.value })} required />
+              </>
+            )}
+            {statusForm.status === 'NOT_REALIZED' && (
+              <Input className="lg:col-span-2" placeholder="Justificação obrigatória *" value={statusForm.nonRealizationReason} onChange={(event) => setStatusForm({ ...statusForm, nonRealizationReason: event.target.value })} required />
+            )}
+            <div className="flex gap-2 lg:col-span-3">
+              <Button type="submit" disabled={saving}>{saving ? 'A guardar...' : 'Actualizar estado'}</Button>
+              <Button type="button" variant="ghost" onClick={() => setShowStatusForm(false)}>Cancelar</Button>
+            </div>
+          </form>
+        </Panel>
+      )}
+
+      <div className="grid gap-4 xl:grid-cols-[1.1fr_1fr]">
+        <Panel title="Execução das actividades" subtitle="Distribuição por estado de execução">
+          {items.length === 0 ? (
+            <div className="flex h-[190px] flex-col items-center justify-center gap-2 rounded-xl bg-slate-50/60 text-center">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm"><CalendarCheck2 size={17} /></span>
+              <p className="text-[12px] font-semibold text-slate-700">Sem actividades registadas</p>
+              <p className="text-[10.5px] text-slate-400">Os indicadores de execução aparecem após a programação.</p>
+            </div>
+          ) : (
+          <div className="h-[190px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData} barSize={42}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#eef2ef" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 10.5, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 10.5, fill: '#94a3b8' }} axisLine={false} tickLine={false} width={26} />
+                <Tooltip cursor={{ fill: '#f8fafc' }} contentStyle={{ borderRadius: 12, border: '1px solid #e5ebe7', fontSize: 12 }} />
+                <Bar dataKey="value" name="Actividades" radius={[7, 7, 0, 0]}>
+                  {chartData.map((entry) => <Cell key={entry.name} fill={entry.fill} />)}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
           </div>
-        </Card>
+          )}
+          {stats.notRealized > 0 && (
+            <div className="mt-2 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-[10.5px] text-red-700">
+              <AlertTriangle size={12} className="shrink-0" /> {stats.notRealized} actividade(s) não realizada(s) exigem justificação registada.
+            </div>
+          )}
+        </Panel>
+
+        <Panel title="Programas de actividades" subtitle="Instrumentos de programação do Secretariado" bodyClassName="p-3">
+          {programs.length === 0 ? (
+            <EmptyState icon={Megaphone} title="Sem programas" description="Os programas anuais e semestrais aparecerão aqui." compact />
+          ) : (
+            <div className="max-h-[220px] space-y-1.5 overflow-y-auto pr-1">
+              {programs.map((program) => (
+                <div key={program.id} className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/40 px-3 py-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-emerald-700 shadow-sm"><CalendarDays size={14} /></span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[11.5px] font-semibold text-slate-800">{program.title}</p>
+                    <p className="truncate text-[10px] text-slate-400">
+                      {program.type === 'ANNUAL' ? 'Anual' : 'Semestral'} · {program.year}
+                      {program.semester ? ` · ${program.semester}º semestre` : ''} · {program._count?.activities ?? 0} actividades
+                    </p>
+                  </div>
+                  <Badge tone={program.status === 'PUBLISHED' ? 'green' : program.status === 'CLOSED' ? 'default' : 'amber'}>{program.status === 'PUBLISHED' ? 'Publicado' : program.status === 'CLOSED' ? 'Fechado' : 'Rascunho'}</Badge>
+                </div>
+              ))}
+            </div>
+          )}
+        </Panel>
       </div>
 
-      {canReview && <Card className="p-5"><h2 className="text-base font-semibold text-slate-900 mb-4">Criar programa de actividades (Secretário Executivo)</h2>
-        <form onSubmit={createProgram} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <Input placeholder="Título do programa *" value={pForm.title} onChange={e=>setPForm({...pForm,title:e.target.value})} required />
-          <select className="rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#1a6b57] focus:ring-4 focus:ring-[#1a6b57]/10" value={pForm.type} onChange={e=>setPForm({...pForm,type:e.target.value as any})}><option value="ANNUAL">Anual</option><option value="SEMESTRAL">Semestral</option></select>
-          <Input type="number" min={2000} max={2100} value={pForm.year} onChange={e=>setPForm({...pForm,year:Number(e.target.value)})} required />
-          {pForm.type==='SEMESTRAL' && <select className="rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#1a6b57] focus:ring-4 focus:ring-[#1a6b57]/10" value={pForm.semester} onChange={e=>setPForm({...pForm,semester:Number(e.target.value)})}><option value={1}>1º Semestre</option><option value={2}>2º Semestre</option></select>}
-          <select className="rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#1a6b57] focus:ring-4 focus:ring-[#1a6b57]/10" value={pForm.status} onChange={e=>setPForm({...pForm,status:e.target.value})}><option value="DRAFT">Rascunho</option><option value="PUBLISHED">Publicado</option><option value="CLOSED">Fechado</option></select>
-          <Input placeholder="Descrição" value={pForm.description} onChange={e=>setPForm({...pForm,description:e.target.value})} />
-          <div className="sm:col-span-2 lg:col-span-3"><Button type="submit">Guardar programa</Button></div>
-        </form>
-      </Card>}
+      <Panel
+        title="Actividades"
+        subtitle={`${filtered.length} de ${items.length} registos`}
+        bodyClassName="p-0"
+        action={
+          <div className="flex flex-wrap items-center gap-1.5">
+            {['ALL', 'PENDING', 'REALIZED', 'NOT_REALIZED'].map((status) => (
+              <button key={status} onClick={() => setStatusFilter(status)} className={`rounded-lg px-2.5 py-1 text-[10.5px] font-semibold transition ${statusFilter === status ? 'bg-[var(--primary)] text-white' : 'bg-slate-100 text-slate-500'}`}>
+                {status === 'ALL' ? 'Todas' : EXEC_LABEL[status]}
+              </button>
+            ))}
+          </div>
+        }
+      >
+        <div className="border-b border-slate-100 p-4">
+          <div className="relative max-w-sm">
+            <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Input className="pl-9" placeholder="Pesquisar actividade, comissão ou programa..." value={query} onChange={(event) => setQuery(event.target.value)} />
+          </div>
+        </div>
 
-      {showForm && <Card className="p-5"><h2 className="text-base font-semibold text-slate-900 mb-4">Nova actividade</h2><form onSubmit={create} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <select className="rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#1a6b57] focus:ring-4 focus:ring-[#1a6b57]/10" value={form.committeeId} onChange={e=>setForm({...form,committeeId:e.target.value})} required><option value="">Comissão *</option>{committees.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>
-        <select className="rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#1a6b57] focus:ring-4 focus:ring-[#1a6b57]/10" value={form.programId} onChange={e=>setForm({...form,programId:e.target.value})}><option value="">Programa (opcional)</option>{programs.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select>
-        <Input placeholder="Título *" value={form.title} onChange={e=>setForm({...form,title:e.target.value})} required />
-        <select className="rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#1a6b57] focus:ring-4 focus:ring-[#1a6b57]/10" value={form.type} onChange={e=>setForm({...form,type:e.target.value})}><option value="PLANNED">Programada</option><option value="ADDITIONAL">Adicional</option></select>
-        <Input type="date" value={form.plannedDate} onChange={e=>setForm({...form,plannedDate:e.target.value})} />
-        <Input placeholder="Objectivo" value={form.objective} onChange={e=>setForm({...form,objective:e.target.value})} />
-        <Input placeholder="Meta" value={form.target} onChange={e=>setForm({...form,target:e.target.value})} />
-        <div className="sm:col-span-2 lg:col-span-3 text-xs text-slate-500">{canReview ? 'Como revisor, a actividade será criada como APROVADA.' : 'A actividade será criada como AGUARDA APROVAÇÃO do Secretário Executivo.'}</div>
-        <div className="sm:col-span-2 lg:col-span-3"><Button type="submit">Criar actividade</Button></div>
-      </form></Card>}
+        {loading ? (
+          <div className="space-y-2 p-4">{Array.from({ length: 5 }).map((_, index) => <div key={index} className="h-14 animate-pulse rounded-xl bg-slate-50" />)}</div>
+        ) : filtered.length === 0 ? (
+          <div className="p-5">
+            <EmptyState
+              icon={CalendarCheck2}
+              title="Sem actividades"
+              description={query || statusFilter !== 'ALL' ? 'Nenhuma actividade corresponde aos filtros.' : 'A programação anual e as actividades das secretarias aparecerão aqui.'}
+            />
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-[860px]">
+              <thead>
+                <tr>
+                  <th>Actividade</th>
+                  <th>Secretaria</th>
+                  <th>Programa</th>
+                  <th>Data</th>
+                  <th>Aprovação</th>
+                  <th>Execução</th>
+                  <th className="text-right">Acções</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((activity) => (
+                  <tr key={activity.id}>
+                    <td>
+                      <p className="text-[12px] font-semibold text-slate-800">{activity.title}</p>
+                      <p className="text-[10px] text-slate-400">{activity.type === 'PLANNED' ? 'Programada' : 'Adicional'}</p>
+                    </td>
+                    <td className="text-[11px] text-slate-500">{activity.committee?.name || '—'}</td>
+                    <td className="text-[11px] text-slate-500">{activity.program?.title || '—'}</td>
+                    <td className="whitespace-nowrap text-[11px] text-slate-500">{formatDate(activity.plannedDate)}</td>
+                    <td><Badge tone={REVIEW_TONE[activity.reviewStatus] || 'default'}>{REVIEW_LABEL[activity.reviewStatus] || activity.reviewStatus}</Badge></td>
+                    <td><Badge tone={EXEC_TONE[activity.executionStatus] || 'default'}>{EXEC_LABEL[activity.executionStatus] || activity.executionStatus}</Badge></td>
+                    <td className="text-right">
+                      {canReview && activity.reviewStatus === 'SUBMITTED' ? (
+                        <div className="inline-flex gap-1.5">
+                          <button onClick={() => void review(activity.id, 'VALIDATED')} className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10.5px] font-semibold text-emerald-700 transition hover:bg-emerald-100"><ThumbsUp size={11} /> Aprovar</button>
+                          <button onClick={() => void review(activity.id, 'RETURNED')} className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2 py-1 text-[10.5px] font-semibold text-red-700 transition hover:bg-red-100"><RotateCcw size={11} /> Devolver</button>
+                        </div>
+                      ) : activity.objectiveCompletion != null ? (
+                        <span className="text-[10.5px] text-slate-400">{activity.objectiveCompletion}% cumprido</span>
+                      ) : (
+                        <span className="text-[10.5px] text-slate-300">—</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
 
-      <Card className="p-5">
-        <h2 className="text-base font-semibold text-slate-900 mb-4">Actualizar execução (apenas actividades aprovadas)</h2>
-        <form onSubmit={changeStatus} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <select className="rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#1a6b57] focus:ring-4 focus:ring-[#1a6b57]/10" value={statusForm.id} onChange={e=>setStatusForm({...statusForm,id:e.target.value})} required><option value="">Seleccionar actividade *</option>{items.filter(a=>a.reviewStatus==='VALIDATED').map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select>
-          <select className="rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#1a6b57] focus:ring-4 focus:ring-[#1a6b57]/10" value={statusForm.status} onChange={e=>setStatusForm({...statusForm,status:e.target.value})}><option value="REALIZED">REALIZADA</option><option value="NOT_REALIZED">NÃO REALIZADA</option><option value="PENDING">PENDENTE</option></select>
-          {statusForm.status==='REALIZED' && <><Input type="date" value={statusForm.effectiveDate} onChange={e=>setStatusForm({...statusForm,effectiveDate:e.target.value})} required /><Input placeholder="Resumo/resultado *" value={statusForm.resultSummary} onChange={e=>setStatusForm({...statusForm,resultSummary:e.target.value})} required /><Input type="number" min={0} max={100} placeholder="Cumprimento % *" value={statusForm.objectiveCompletion} onChange={e=>setStatusForm({...statusForm,objectiveCompletion:e.target.value})} required /></>}
-          {statusForm.status==='NOT_REALIZED' && <Input placeholder="Justificação obrigatória *" value={statusForm.nonRealizationReason} onChange={e=>setStatusForm({...statusForm,nonRealizationReason:e.target.value})} required />}
-          <div className="sm:col-span-2 lg:col-span-3"><Button type="submit">Actualizar estado</Button></div>
-        </form>
-      </Card>
-
-      <Card className="p-5 overflow-x-auto">
-        <h2 className="text-base font-semibold text-slate-900 mb-4">Actividades</h2>
-        <table className="min-w-full"><thead><tr className="border-b border-slate-100"><th className="px-4 py-3 text-left">Actividade</th><th className="px-4 py-3 text-left">Comissão</th><th className="px-4 py-3 text-left">Programa</th><th className="px-4 py-3 text-left">Aprovação</th><th className="px-4 py-3 text-left">Execução</th><th className="px-4 py-3 text-left">Acções</th></tr></thead>
-        <tbody>{items.map(a => <tr key={a.id} className="border-t align-top"><td className="px-4 py-3 font-medium text-slate-900">{a.title}<div className="text-xs text-slate-500">{a.type==='PLANNED'?'Programada':'Adicional'}{a.plannedDate?` · ${new Date(a.plannedDate).toLocaleDateString('pt-AO')}`:''}</div></td><td className="px-4 py-3">{a.committee?.name||'—'}</td><td className="px-4 py-3">{a.program?.title||'—'}</td><td className="px-4 py-3"><Badge tone={reviewTone(a.reviewStatus) as any}>{reviewLabel(a.reviewStatus)}</Badge></td><td className="px-4 py-3"><Badge tone={tone(a.executionStatus) as any}>{label(a.executionStatus)}</Badge></td><td className="px-4 py-3">{canReview && a.reviewStatus==='SUBMITTED' ? <div className="flex gap-2"><button onClick={()=>void review(a.id,'VALIDATED')} className="rounded border border-emerald-300 px-2 py-1 text-xs text-emerald-700 hover:bg-emerald-50">Aprovar</button><button onClick={()=>void review(a.id,'RETURNED')} className="rounded border border-red-300 px-2 py-1 text-xs text-red-700 hover:bg-red-50">Devolver</button></div> : <span className="text-xs text-slate-400">—</span>}</td></tr>)}{items.length===0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-sm text-slate-500">Sem actividades.</td></tr>}</tbody></table>
-      </Card>
+      {canManage && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-[11.5px] text-slate-500">
+          <span>O registo de execução compete ao Secretariado Executivo e às secretarias responsáveis.</span>
+          <button onClick={() => setShowStatusForm(true)} className="inline-flex items-center gap-1 font-semibold text-[var(--primary)] hover:underline">Actualizar execução <CalendarCheck2 size={12} /></button>
+        </div>
+      )}
     </div>
   );
 }
-

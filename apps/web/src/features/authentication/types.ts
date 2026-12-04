@@ -13,4 +13,7 @@ export interface AuthUser {
   mustChangePassword: boolean;
   roles: AuthRole[];
   permissions: string[];
+  lastLoginAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
 }

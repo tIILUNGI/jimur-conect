@@ -48,7 +48,12 @@ const ROLE_DEFS: Array<{ code: string; name: string; description: string; perms:
     description: 'Administrador Geral de contas (Adenda v1.2). Governação, organização, supervisão de actividades e relatórios. Sem acesso operacional ao Secretariado Executivo e Tesouraria.',
     perms: [
       PERMISSIONS.USERS_MANAGE, PERMISSIONS.USERS_VIEW, PERMISSIONS.AUDIT_VIEW,
+      PERMISSIONS.MEMBERS_VIEW,
       PERMISSIONS.ORGANIZATION_VIEW, PERMISSIONS.ORGANIZATION_MANAGE,
+      PERMISSIONS.ACTIVITIES_VIEW, PERMISSIONS.ACTIVITIES_REVIEW,
+      PERMISSIONS.SECRETARIAT_VIEW,
+      PERMISSIONS.FINANCE_VIEW,
+      PERMISSIONS.ASSETS_VIEW,
       PERMISSIONS.REPORTS_VIEW, PERMISSIONS.STATISTICS_VIEW, PERMISSIONS.NOTIFICATIONS_VIEW,
     ],
   },
@@ -141,6 +146,21 @@ async function main() {
       data: def.perms.map((c) => ({ roleId: role.id, permissionId: permByCode.get(c)!.id })),
       skipDuplicates: true,
     });
+  }
+
+  // Estrutura institucional de referência (secretarias e comissões).
+  const INSTITUTIONAL_COMMITTEES = [
+    'Evangelismo',
+    'Comunicação',
+    'Fraternidade e Ecumenismo',
+    'Cultura',
+    'Recreação e Desporto',
+    'Assuntos Sociais e Comunitários',
+    'Coordenação de Adolescentes',
+    'Coordenação de Estudos e Projectos',
+  ];
+  for (const name of INSTITUTIONAL_COMMITTEES) {
+    await prisma.committee.upsert({ where: { name }, create: { name }, update: { isActive: true } });
   }
 
   async function bootstrapUser(envPrefix: string, roleCode: string, defaultName: string) {

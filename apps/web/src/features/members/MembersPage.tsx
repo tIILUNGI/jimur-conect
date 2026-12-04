@@ -1,108 +1,267 @@
-﻿import { FormEvent, useEffect, useState } from 'react';
+﻿import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { Users, UserCheck, UserMinus, ShieldQuestion, Plus, Search, Phone, Mail, GraduationCap, Hash, X } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell } from 'recharts';
 import { api } from '../../lib/api';
-import { Card } from '../../components/ui/Card';
-import { PageHeader } from '../../components/ui/PageHeader';
+import { useAuth } from '../authentication/AuthContext';
+import { ModuleHeader } from '../../components/ui/ModuleHeader';
+import { Panel } from '../../components/ui/Panel';
+import { StatCard } from '../../components/ui/StatCard';
+import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
-import { Badge } from '../../components/ui/Badge';
+import { Badge, BadgeTone } from '../../components/ui/Badge';
+import { formatDate, initials } from '../../lib/format';
 
-type Member = { id: string; fullName: string; memberNumber?: string; phone?: string; email?: string; status: string; memberCategory?: string; classGroup?: { name: string } };
+type Member = { id: string; fullName: string; memberNumber?: string; phone?: string; email?: string; status: string; memberCategory?: string; classGroup?: { name: string }; createdAt?: string };
+
+const STATUS_TONE: Record<string, BadgeTone> = { ACTIVE: 'green', INACTIVE: 'amber', TRANSFERRED: 'blue', SUSPENDED: 'red', DECEASED: 'default' };
+const STATUS_LABEL: Record<string, string> = { ACTIVE: 'Activo', INACTIVE: 'Inactivo', TRANSFERRED: 'Transferido', SUSPENDED: 'Suspenso', DECEASED: 'Falecido' };
 
 export function MembersPage() {
+  const { user } = useAuth();
+  const canManage = !!user?.permissions.includes('members.manage') || !!user?.permissions.includes('members.view');
   const [items, setItems] = useState<Member[]>([]);
   const [q, setQ] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ fullName: '', memberNumber: '', phone: '', email: '', memberCategory: '' });
 
   async function load() {
-    setLoading(true); setError(null);
-    try { const { data } = await api.get<Member[]>('/members', { params: { q: q || undefined } }); setItems(data); }
-    catch (e: any) { setError(e?.response?.data?.message || 'Erro ao carregar membros.'); }
-    finally { setLoading(false); }
+    setLoading(true);
+    setError(null);
+    try {
+      const { data } = await api.get<Member[]>('/members');
+      setItems(Array.isArray(data) ? data : []);
+    } catch (e: any) {
+      setError(e?.response?.data?.message || 'Erro ao carregar membros.');
+    } finally {
+      setLoading(false);
+    }
   }
+
   useEffect(() => { void load(); }, []);
 
   async function create(e: FormEvent) {
-    e.preventDefault(); setError(null);
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    setNotice(null);
     try {
-      await api.post('/members', { ...form, email: form.email || undefined });
+      await api.post('/members', {
+        ...form,
+        memberNumber: form.memberNumber || undefined,
+        phone: form.phone || undefined,
+        email: form.email || undefined,
+        memberCategory: form.memberCategory || undefined,
+      });
       setForm({ fullName: '', memberNumber: '', phone: '', email: '', memberCategory: '' });
-      setShowForm(false); await load();
-    } catch (e: any) { setError(e?.response?.data?.message || 'Erro ao criar membro.'); }
+      setShowForm(false);
+      setNotice('Membro registado no cadastro.');
+      await load();
+    } catch (e: any) {
+      const message = e?.response?.data?.message;
+      setError(Array.isArray(message) ? message.join(' ') : message || 'Erro ao criar membro.');
+    } finally {
+      setSaving(false);
+    }
   }
 
-  const statusTone = (s: string) => s === 'ACTIVE' ? 'green' : s === 'INACTIVE' ? 'amber' : 'red';
-  const stats = {
+  const stats = useMemo(() => ({
     total: items.length,
-    active: items.filter(m => m.status === 'ACTIVE').length,
-    inactive: items.filter(m => m.status === 'INACTIVE').length,
-    other: items.filter(m => !['ACTIVE','INACTIVE'].includes(m.status)).length,
-  };
+    active: items.filter((member) => member.status === 'ACTIVE').length,
+    inactive: items.filter((member) => member.status === 'INACTIVE').length,
+    other: items.filter((member) => !['ACTIVE', 'INACTIVE'].includes(member.status)).length,
+    classes: new Set(items.map((member) => member.classGroup?.name).filter(Boolean)).size,
+  }), [items]);
+
   const chartData = [
     { name: 'Activos', value: stats.active, fill: '#1a6b57' },
     { name: 'Inactivos', value: stats.inactive, fill: '#d97706' },
     { name: 'Outros', value: stats.other, fill: '#64748b' },
   ];
 
+  const filtered = items.filter((member) => {
+    const haystack = `${member.fullName} ${member.memberNumber || ''} ${member.email || ''} ${member.phone || ''} ${member.classGroup?.name || ''}`.toLowerCase();
+    const matchesQuery = haystack.includes(q.trim().toLowerCase());
+    const matchesStatus = statusFilter === 'ALL' || member.status === statusFilter;
+    return matchesQuery && matchesStatus;
+  });
+
   return (
     <div className="space-y-6">
-      <PageHeader title="Membros" subtitle="Cadastro e acompanhamento dos membros da JIMUR." actions={<Button onClick={() => setShowForm((v) => !v)}>{showForm ? 'Fechar' : 'Novo membro'}</Button>} />
-      {error && <div className="rounded-xl border border-red-200/80 bg-red-50 px-4 py-3 text-sm text-red-700">{String(error)}</div>}
+      <ModuleHeader
+        icon={Users}
+        eyebrow="Cadastro institucional"
+        title="Membros"
+        subtitle="Registo e acompanhamento dos membros da JIMUR, com situação eclesiástica, classe e contactos actualizados."
+        meta={
+          <>
+            <span className="inline-flex items-center gap-1.5"><Users size={12} /> {stats.total} membros</span>
+            <span className="inline-flex items-center gap-1.5"><UserCheck size={12} /> {stats.active} activos</span>
+            <span className="inline-flex items-center gap-1.5"><GraduationCap size={12} /> {stats.classes} classes</span>
+          </>
+        }
+        actions={canManage && (
+          <Button onClick={() => setShowForm((value) => !value)}>
+            {showForm ? <><X size={15} /> Fechar</> : <><Plus size={16} /> Novo membro</>}
+          </Button>
+        )}
+      />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="p-5"><div className="text-sm text-slate-500">Total</div><div className="mt-2 text-3xl font-bold tracking-tight">{stats.total}</div></Card>
-        <Card className="p-5"><div className="text-sm text-slate-500">Activos</div><div className="mt-2 text-3xl font-bold tracking-tight text-emerald-700">{stats.active}</div></Card>
-        <Card className="p-5"><div className="text-sm text-slate-500">Inactivos</div><div className="mt-2 text-3xl font-bold tracking-tight text-amber-700">{stats.inactive}</div></Card>
-        <Card className="p-5"><div className="text-sm text-slate-500">Outros estados</div><div className="mt-2 text-3xl font-bold tracking-tight text-slate-700">{stats.other}</div></Card>
+      {notice && <div className="rounded-xl border border-emerald-200/80 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
+      {error && <div className="rounded-xl border border-red-200/80 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+
+      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Total de membros" value={stats.total} hint="Registos no cadastro" icon={Users} tone="emerald" loading={loading} />
+        <StatCard label="Membros activos" value={stats.active} hint="Em plena comunhão" icon={UserCheck} tone="sky" loading={loading} />
+        <StatCard label="Membros inactivos" value={stats.inactive} hint="Sem actividade registada" icon={UserMinus} tone="amber" loading={loading} />
+        <StatCard label="Outros estados" value={stats.other} hint="Transferidos, suspensos ou falecidos" icon={ShieldQuestion} tone="violet" loading={loading} />
       </div>
 
-      <Card className="p-5">
-        <h2 className="text-base font-semibold text-slate-900 mb-1">Distribuição por estado</h2>
-        <p className="text-sm text-slate-500 mb-5">Visão geral dos membros registados</p>
-        <div className="h-56"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData}><CartesianGrid strokeDasharray="3 3" stroke="#edf2ef" vertical={false} /><XAxis dataKey="name" tick={{fontSize:12,fill:"#64748b"}} axisLine={false} tickLine={false} /><YAxis allowDecimals={false} tick={{fontSize:12,fill:"#64748b"}} axisLine={false} tickLine={false} /><Tooltip cursor={{fill:"#f8fafc"}} contentStyle={{borderRadius:12,border:"1px solid #e5ebe7",boxShadow:"0 8px 24px rgba(15,26,22,0.06)"}} /><Bar dataKey="value" name="Membros" radius={[8,8,0,0]}>{chartData.map((d,i)=><Cell key={i} fill={d.fill} />)}</Bar></BarChart></ResponsiveContainer></div>
-      </Card>
-
-      {showForm && (
-        <Card className="p-5">
-          <h2 className="mb-4 font-semibold text-slate-900">Novo membro</h2>
+      {showForm && canManage && (
+        <Panel title="Novo membro" subtitle="Os campos assinalados são obrigatórios. A categoria fica sujeita a validação institucional.">
           <form onSubmit={create} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <Input placeholder="Nome completo *" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} required />
-            <Input placeholder="Nº de membro" value={form.memberNumber} onChange={(e) => setForm({ ...form, memberNumber: e.target.value })} />
-            <Input placeholder="Telefone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-            <Input placeholder="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-            <Input placeholder="Categoria (pendente validação)" value={form.memberCategory} onChange={(e) => setForm({ ...form, memberCategory: e.target.value })} />
-            <div className="sm:col-span-2 lg:col-span-3"><Button type="submit">Guardar membro</Button></div>
+            <Input placeholder="Nome completo *" value={form.fullName} onChange={(event) => setForm({ ...form, fullName: event.target.value })} required />
+            <Input placeholder="Nº de membro" value={form.memberNumber} onChange={(event) => setForm({ ...form, memberNumber: event.target.value })} />
+            <Input placeholder="Telefone" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} />
+            <Input placeholder="Email" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
+            <Input placeholder="Categoria (sujeita a validação)" value={form.memberCategory} onChange={(event) => setForm({ ...form, memberCategory: event.target.value })} />
+            <div className="flex gap-2 sm:col-span-2 lg:col-span-3">
+              <Button type="submit" disabled={saving}>{saving ? 'A guardar...' : 'Guardar membro'}</Button>
+              <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>Cancelar</Button>
+            </div>
           </form>
-        </Card>
+        </Panel>
       )}
 
-      <Card className="p-5">
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row">
-          <Input placeholder="Pesquisar por nome, nº ou email" value={q} onChange={(e) => setQ(e.target.value)} />
-          <Button variant="secondary" onClick={() => void load()}>Pesquisar</Button>
+      <div className="grid gap-4 xl:grid-cols-[1.1fr_1fr]">
+        <Panel title="Distribuição por estado" subtitle="Situação actual dos membros registados">
+          {items.length === 0 ? (
+            <div className="flex h-[190px] flex-col items-center justify-center gap-2 rounded-xl bg-slate-50/60 text-center">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm"><Users size={17} /></span>
+              <p className="text-[12px] font-semibold text-slate-700">Ainda sem membros</p>
+              <p className="text-[10.5px] text-slate-400">A distribuição aparece quando o cadastro tiver registos.</p>
+            </div>
+          ) : (
+          <div className="h-[190px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData} barSize={42}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#eef2ef" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 10.5, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 10.5, fill: '#94a3b8' }} axisLine={false} tickLine={false} width={26} />
+                <Tooltip cursor={{ fill: '#f8fafc' }} contentStyle={{ borderRadius: 12, border: '1px solid #e5ebe7', fontSize: 12 }} />
+                <Bar dataKey="value" name="Membros" radius={[7, 7, 0, 0]}>
+                  {chartData.map((entry) => <Cell key={entry.name} fill={entry.fill} />)}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          )}
+        </Panel>
+
+        <Panel title="Leitura rápida" subtitle="Indicadores do cadastro">
+          <div className="space-y-2.5">
+            {[
+              { label: 'Membros activos', value: stats.active, total: stats.total, tone: 'bg-emerald-500' },
+              { label: 'Membros inactivos', value: stats.inactive, total: stats.total, tone: 'bg-amber-500' },
+              { label: 'Outros estados', value: stats.other, total: stats.total, tone: 'bg-slate-400' },
+            ].map((row) => (
+              <div key={row.label}>
+                <div className="flex items-center justify-between text-[11.5px]">
+                  <span className="font-medium text-slate-600">{row.label}</span>
+                  <span className="font-semibold text-slate-800">{row.value}</span>
+                </div>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                  <div className={`h-full rounded-full ${row.tone}`} style={{ width: `${row.total ? Math.round((row.value / row.total) * 100) : 0}%` }} />
+                </div>
+              </div>
+            ))}
+            <p className="pt-1 text-[10.5px] leading-relaxed text-slate-400">
+              Os indicadores resultam do cadastro. Categorias e classificação eclesiástica seguem a estrutura institucional validada.
+            </p>
+          </div>
+        </Panel>
+      </div>
+
+      <Panel
+        title="Cadastro de membros"
+        subtitle={`${filtered.length} de ${items.length} registos`}
+        bodyClassName="p-0"
+        action={
+          <div className="flex flex-wrap gap-1.5">
+            {['ALL', 'ACTIVE', 'INACTIVE'].map((status) => (
+              <button key={status} onClick={() => setStatusFilter(status)} className={`rounded-lg px-2.5 py-1 text-[10.5px] font-semibold transition ${statusFilter === status ? 'bg-[var(--primary)] text-white' : 'bg-slate-100 text-slate-500'}`}>
+                {status === 'ALL' ? 'Todos' : STATUS_LABEL[status]}
+              </button>
+            ))}
+          </div>
+        }
+      >
+        <div className="border-b border-slate-100 p-4">
+          <div className="relative max-w-sm">
+            <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Input className="pl-9" placeholder="Pesquisar por nome, nº, email ou classe..." value={q} onChange={(event) => setQ(event.target.value)} />
+          </div>
         </div>
-        <div className="overflow-x-auto">
-          <table className="min-w-full">
-            <thead><tr className="border-b border-slate-100"><th className="px-4 py-3 text-left">Nome</th><th className="px-4 py-3 text-left">Nº</th><th className="px-4 py-3 text-left">Contacto</th><th className="px-4 py-3 text-left">Classe</th><th className="px-4 py-3 text-left">Estado</th></tr></thead>
-            <tbody>
-              {loading ? <tr><td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-500">A carregar...</td></tr>
-                : items.length === 0 ? <tr><td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-500">Nenhum membro registado.</td></tr>
-                : items.map((m) => (
-                  <tr key={m.id} className="border-t border-slate-100">
-                    <td className="px-4 py-3 font-medium text-slate-900">{m.fullName}</td>
-                    <td className="px-4 py-3 text-slate-600">{m.memberNumber || '—'}</td>
-                    <td className="px-4 py-3 text-slate-600">{m.phone || m.email || '—'}</td>
-                    <td className="px-4 py-3 text-slate-600">{m.classGroup?.name || '—'}</td>
-                    <td className="px-4 py-3"><Badge tone={statusTone(m.status) as any}>{m.status}</Badge></td>
+
+        {loading ? (
+          <div className="space-y-2 p-4">{Array.from({ length: 5 }).map((_, index) => <div key={index} className="h-12 animate-pulse rounded-xl bg-slate-50" />)}</div>
+        ) : filtered.length === 0 ? (
+          <div className="p-5">
+            <EmptyState
+              icon={Users}
+              title="Sem membros"
+              description={q || statusFilter !== 'ALL' ? 'Nenhum membro corresponde aos filtros aplicados.' : 'Registe o primeiro membro para iniciar o cadastro institucional.'}
+              action={canManage && !q && statusFilter === 'ALL' ? <Button onClick={() => setShowForm(true)}><Plus size={15} /> Novo membro</Button> : undefined}
+            />
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-[760px]">
+              <thead>
+                <tr>
+                  <th>Membro</th>
+                  <th>Nº</th>
+                  <th>Contacto</th>
+                  <th>Classe</th>
+                  <th>Registo</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((member) => (
+                  <tr key={member.id}>
+                    <td>
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[10.5px] font-bold text-emerald-700">{initials(member.fullName)}</span>
+                        <div className="min-w-0">
+                          <p className="truncate text-[12px] font-semibold text-slate-800">{member.fullName}</p>
+                          {member.memberCategory && <p className="text-[10px] text-slate-400">{member.memberCategory}</p>}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="text-[11px] text-slate-500"><span className="inline-flex items-center gap-1"><Hash size={10} />{member.memberNumber || '—'}</span></td>
+                    <td>
+                      <div className="space-y-0.5 text-[11px] text-slate-500">
+                        {member.phone && <p className="flex items-center gap-1"><Phone size={10} />{member.phone}</p>}
+                        {member.email && <p className="flex items-center gap-1"><Mail size={10} />{member.email}</p>}
+                        {!member.phone && !member.email && '—'}
+                      </div>
+                    </td>
+                    <td className="text-[11px] text-slate-500">{member.classGroup?.name || '—'}</td>
+                    <td className="whitespace-nowrap text-[11px] text-slate-500">{formatDate(member.createdAt)}</td>
+                    <td><Badge tone={STATUS_TONE[member.status] || 'default'}>{STATUS_LABEL[member.status] || member.status}</Badge></td>
                   </tr>
                 ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
     </div>
   );
 }
