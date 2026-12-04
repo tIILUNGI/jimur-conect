@@ -263,9 +263,6 @@ export function AppLayout() {
          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white p-1.5 shadow-lg shadow-black/40">
            <img src="/images/favicon-emblem.png" alt="JIMUR" className="h-full w-full object-contain" />
          </div>
-         <div className="flex h-11 min-w-0 flex-1 items-center justify-center rounded-xl bg-white px-2 py-1 shadow-lg shadow-black/20">
-           <img src="/images/logo-jimur.svg" alt="JIMUR CONECT" className="h-full w-full object-contain" />
-         </div>
          <div className="min-w-0">
            <div className="truncate text-[15px] font-bold tracking-tight text-white">JIMUR <span className="text-[#f2c94c]">CONECT</span></div>
            <div className="text-[9px] font-semibold uppercase tracking-[0.24em] text-emerald-200/45">Intranet oficial</div>

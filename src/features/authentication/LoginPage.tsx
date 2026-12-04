@@ -36,12 +36,7 @@ export function LoginPage() {
       <div className="login-left relative hidden flex-col justify-between p-12 text-white lg:flex">
         <div className="login-left-photo" aria-hidden="true" />
         <div className="flex items-center gap-3">
-           <a href="/" className="login-logo-link" aria-label="Voltar à página inicial">
-             <span className="login-logos">
-               <img className="login-logo" src="/images/logo-jimur-transparent.png" alt="JIMUR Redentor" />
-               <img className="login-logo login-logo-secondary" src="/images/logo-jimur.svg" alt="JIMUR CONECT" />
-             </span>
-           </a>
+           <a href="/" className="login-logo-link" aria-label="Voltar à página inicial"><img className="login-logo" src="/images/logo-jimur-transparent.png" alt="JIMUR Redentor" /></a>
         </div>
         <div className="relative z-10 max-w-lg">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-emerald-200 ring-1 ring-white/15">
@@ -60,12 +55,7 @@ export function LoginPage() {
         <div className="absolute inset-0 hidden bg-[radial-gradient(800px_400px_at_50%_0%,rgba(26,107,87,0.06),transparent_70%)] lg:block" />
         <div className="relative w-full max-w-md">
           <div className="login-mobile-brand mb-8 lg:hidden">
-             <a href="/" className="login-mobile-logo" aria-label="Voltar à página inicial">
-               <span className="login-logos">
-                 <img src="/images/logo-jimur-transparent.png" alt="JIMUR Redentor" />
-                 <img src="/images/logo-jimur.svg" alt="JIMUR CONECT" />
-               </span>
-             </a>
+             <a href="/" className="login-mobile-logo" aria-label="Voltar à página inicial"><img src="/images/logo-jimur-transparent.png" alt="JIMUR Redentor" /></a>
             <h1>JIMUR CONECT</h1>
             <p>Gestão interna da Juventude Metodista Unida de Redentor.</p>
           </div>
