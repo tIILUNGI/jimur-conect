@@ -15,6 +15,8 @@ import { StatCard } from '../../components/ui/StatCard';
 import { Panel } from '../../components/ui/Panel';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Badge } from '../../components/ui/Badge';
+import { ViceDirectorDashboardPage } from './ViceDirectorDashboardPage';
+import { TreasurerDashboardPage } from './TreasurerDashboardPage';
 
 type Period = 'month' | 'quarter' | 'semester' | 'year';
 
@@ -69,6 +71,9 @@ function ProgressRing({ value }: { value: number }) {
 
 export function DashboardPage() {
   const { user } = useAuth();
+  const roleCodes = (user?.roles || []).map((r: any) => r.code);
+  if (roleCodes.includes('VICE_DIRECTOR')) return <ViceDirectorDashboardPage />;
+  if (roleCodes.includes('TESOUREIRO')) return <TreasurerDashboardPage />;
   const [period, setPeriod] = useState<Period>('year');
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>({

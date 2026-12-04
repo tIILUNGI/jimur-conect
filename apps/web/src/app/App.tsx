@@ -29,6 +29,15 @@ import { DocumentsPage } from '../features/documents/DocumentsPage';
 import { AuditPage } from '../features/audit/AuditPage';
 import { SecurityPage } from '../features/security/SecurityPage';
 import { ProfilePage } from '../features/profile/ProfilePage';
+import { SubstitutionPage } from '../features/vice-director/SubstitutionPage';
+import { RecommendationsPage } from '../features/vice-director/RecommendationsPage';
+import { ClassesOverviewPage } from '../features/vice-director/ClassesOverviewPage';
+import { QuotasPage } from '../features/treasury/QuotasPage';
+import { CampaignsPage } from '../features/treasury/CampaignsPage';
+import { FundsPage } from '../features/treasury/FundsPage';
+import { ReceiptsPage } from '../features/treasury/ReceiptsPage';
+import { PaymentRequestsPage } from '../features/treasury/PaymentRequestsPage';
+import { AccountabilityPage } from '../features/treasury/AccountabilityPage';
 
 export function App() {
   return (
@@ -46,17 +55,38 @@ export function App() {
             <Route path="membros" element={<MembersPage />} />
             <Route path="organizacao" element={<OrganizationPage />} />
             <Route path="secretarias" element={<SecretariasPage />} />
+            <Route path="classes" element={<ClassesOverviewPage />} />
             <Route path="comissoes/:id" element={<CommitteeWorkspacePage />} />
             <Route path="actividades" element={<ActivitiesPage />} />
+            <Route path="planos" element={<ActivitiesPage />} />
             <Route path="reunioes" element={<MeetingsPage />} />
             <Route path="comunicacao" element={<CommunicationPage />} />
             <Route path="decisoes" element={<DecisionsPage />} />
+            <Route path="recomendacoes" element={<RecommendationsPage />} />
+            <Route path="substituicao" element={<SubstitutionPage />} />
+            <Route path="historico-direccao" element={<SubstitutionPage />} />
             <Route path="secretariado" element={<Navigate to="/app/reunioes" replace />} />
             <Route path="tesouraria" element={<FinancePage />} />
+            <Route path="tesouraria/receitas" element={<FinancePage />} />
+            <Route path="tesouraria/despesas" element={<FinancePage />} />
+            <Route path="tesouraria/caixa" element={<FinancePage />} />
+            <Route path="tesouraria/fundos" element={<FundsPage />} />
+            <Route path="tesouraria/quotas" element={<QuotasPage />} />
+            <Route path="tesouraria/historico-pagamentos" element={<FinancePage />} />
+            <Route path="tesouraria/campanhas" element={<CampaignsPage />} />
+            <Route path="tesouraria/solicitacoes" element={<PaymentRequestsPage />} />
+            <Route path="tesouraria/autorizacoes" element={<PaymentRequestsPage />} />
+            <Route path="tesouraria/recibos" element={<ReceiptsPage />} />
+            <Route path="tesouraria/comprovativos" element={<ReceiptsPage />} />
+            <Route path="tesouraria/prestacao/trimestral" element={<AccountabilityPage period="trimestral" />} />
+            <Route path="tesouraria/prestacao/semestral" element={<AccountabilityPage period="semestral" />} />
+            <Route path="tesouraria/prestacao/anual" element={<AccountabilityPage period="anual" />} />
             <Route path="orcamento" element={<BudgetPage />} />
+            <Route path="orcamento/execucao" element={<BudgetPage />} />
             <Route path="patrimonio" element={<AssetsPage />} />
             <Route path="estatistica" element={<StatisticsPage />} />
             <Route path="relatorios" element={<ReportsPage />} />
+            <Route path="relatorios-classes" element={<ReportsPage />} />
             <Route path="documentos" element={<DocumentsPage />} />
             <Route path="notificacoes" element={<NotificationsPage />} />
             <Route path="utilizadores" element={<UsersPage />} />

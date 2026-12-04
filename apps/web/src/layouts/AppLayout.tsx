@@ -5,6 +5,8 @@ import {
   ClipboardList, FileText, Megaphone, Gavel, Wallet, PieChart, Package,
   BarChart3, FileBarChart, FolderOpen, History, Lock, Settings, UserCircle,
   LogOut, Menu, X, Search, ChevronRight, Command, type LucideIcon,
+  GraduationCap, ListChecks, Repeat2, Landmark, Receipt, CircleDollarSign,
+  HandCoins, ArrowLeftRight, FileCheck2, TrendingUp, TrendingDown,
 } from 'lucide-react';
 import { useAuth } from '../features/authentication/AuthContext';
 import { api } from '../lib/api';
@@ -19,63 +21,118 @@ type NavItem = {
   end?: boolean;
 };
 
-const groups: Array<{ label: string; items: NavItem[] }> = [
-  {
-    label: 'Visão geral',
-    items: [
+function directorGroups(): Array<{ label: string; items: NavItem[] }> {
+  return [
+    { label: 'Visão geral', items: [
       { to: '/app', label: 'Dashboard', short: 'Dashboard', icon: LayoutDashboard, end: true },
       { to: '/app/calendario', label: 'Calendário institucional', short: 'Calendário', icon: CalendarRange },
       { to: '/app/notificacoes', label: 'Notificações', short: 'Notificações', icon: Bell, permission: 'notifications.view' },
-    ],
-  },
-  {
-    label: 'Organização',
-    items: [
+    ]},
+    { label: 'Organização', items: [
       { to: '/app/organizacao', label: 'Estrutura organizacional', short: 'Estrutura', icon: Building2, permission: 'organization.view' },
       { to: '/app/membros', label: 'Membros', short: 'Membros', icon: Users, permission: 'members.view' },
       { to: '/app/secretarias', label: 'Secretarias e comissões', short: 'Secretarias', icon: Network, permission: 'organization.view' },
       { to: '/app/utilizadores', label: 'Utilizadores e permissões', short: 'Utilizadores', icon: ShieldCheck, permission: 'users.view' },
-    ],
-  },
-  {
-    label: 'Gestão institucional',
-    items: [
+    ]},
+    { label: 'Gestão institucional', items: [
       { to: '/app/actividades', label: 'Actividades', short: 'Actividades', icon: ClipboardList, permission: 'activities.view' },
       { to: '/app/reunioes', label: 'Reuniões e actas', short: 'Reuniões', icon: FileText, permission: 'secretariat.view' },
       { to: '/app/comunicacao', label: 'Comunicação institucional', short: 'Comunicação', icon: Megaphone, permission: 'secretariat.view' },
       { to: '/app/decisoes', label: 'Orientações e decisões', short: 'Decisões', icon: Gavel, permission: 'activities.view' },
-    ],
-  },
-  {
-    label: 'Finanças e recursos',
-    items: [
+    ]},
+    { label: 'Finanças e recursos', items: [
       { to: '/app/tesouraria', label: 'Supervisão financeira', short: 'Finanças', icon: Wallet, permission: 'finance.view' },
       { to: '/app/orcamento', label: 'Orçamento e execução', short: 'Orçamento', icon: PieChart, permission: 'finance.view' },
       { to: '/app/patrimonio', label: 'Património', short: 'Património', icon: Package, permission: 'assets.view' },
-    ],
-  },
-  {
-    label: 'Estatística e relatórios',
-    items: [
+    ]},
+    { label: 'Estatística e relatórios', items: [
       { to: '/app/estatistica', label: 'M.E.O.', short: 'M.E.O.', icon: BarChart3, permission: 'statistics.view' },
       { to: '/app/relatorios', label: 'Relatórios institucionais', short: 'Relatórios', icon: FileBarChart, permission: 'reports.view' },
       { to: '/app/documentos', label: 'Documentos e arquivos', short: 'Documentos', icon: FolderOpen, permission: 'secretariat.view' },
-    ],
-  },
-  {
-    label: 'Controlo e sistema',
-    items: [
+    ]},
+    { label: 'Controlo e sistema', items: [
       { to: '/app/auditoria', label: 'Auditoria e histórico', short: 'Auditoria', icon: History, permission: 'audit.view' },
       { to: '/app/seguranca', label: 'Segurança', short: 'Segurança', icon: Lock, permission: 'users.view' },
       { to: '/app/definicoes', label: 'Configurações', short: 'Configurações', icon: Settings },
       { to: '/app/perfil', label: 'Meu perfil', short: 'Perfil', icon: UserCircle },
-    ],
-  },
-];
+    ]},
+  ];
+}
 
-const todayLabel = new Intl.DateTimeFormat('pt-AO', { weekday: 'short', day: '2-digit', month: 'short' })
-  .format(new Date())
-  .replace('.', '');
+function viceDirectorGroups(): Array<{ label: string; items: NavItem[] }> {
+  return [
+    { label: 'Visão geral', items: [
+      { to: '/app', label: 'Dashboard', short: 'Dashboard', icon: LayoutDashboard, end: true },
+      { to: '/app/calendario', label: 'Calendário institucional', short: 'Calendário', icon: CalendarRange },
+      { to: '/app/notificacoes', label: 'Notificações', short: 'Notificações', icon: Bell, permission: 'notifications.view' },
+    ]},
+    { label: 'Acompanhamento', items: [
+      { to: '/app/secretarias', label: 'Secretarias e comissões', short: 'Secretarias', icon: Network, permission: 'organization.view' },
+      { to: '/app/classes', label: 'Classes locais', short: 'Classes', icon: GraduationCap, permission: 'organization.view' },
+      { to: '/app/actividades', label: 'Actividades', short: 'Actividades', icon: ClipboardList, permission: 'activities.view' },
+      { to: '/app/planos', label: 'Planos de trabalho', short: 'Planos', icon: ListChecks, permission: 'activities.view' },
+    ]},
+    { label: 'Supervisão', items: [
+      { to: '/app/relatorios', label: 'Relatórios das secretarias', short: 'Relatórios', icon: FileBarChart, permission: 'reports.view' },
+      { to: '/app/relatorios-classes', label: 'Relatórios das classes', short: 'Rel. classes', icon: FileText, permission: 'reports.view' },
+      { to: '/app/recomendacoes', label: 'Recomendações', short: 'Recomendações', icon: Megaphone, permission: 'organization.view' },
+      { to: '/app/decisoes', label: 'Decisões e orientações', short: 'Decisões', icon: Gavel, permission: 'secretariat.view' },
+    ]},
+    { label: 'Direcção', items: [
+      { to: '/app/reunioes', label: 'Reuniões', short: 'Reuniões', icon: FileText, permission: 'secretariat.view' },
+      { to: '/app/substituicao', label: 'Substituição do Director', short: 'Substituição', icon: Repeat2, permission: 'organization.view' },
+      { to: '/app/historico-direccao', label: 'Histórico de exercício', short: 'Histórico', icon: History, permission: 'organization.view' },
+    ]},
+    { label: 'Pessoal', items: [
+      { to: '/app/perfil', label: 'Meu perfil', short: 'Perfil', icon: UserCircle },
+      { to: '/app/seguranca', label: 'Alterar palavra-passe', short: 'Segurança', icon: Lock },
+    ]},
+  ];
+}
+
+function treasurerGroups(): Array<{ label: string; items: NavItem[] }> {
+  return [
+    { label: 'Visão geral', items: [
+      { to: '/app', label: 'Dashboard financeiro', short: 'Dashboard', icon: LayoutDashboard, end: true },
+      { to: '/app/notificacoes', label: 'Notificações', short: 'Notificações', icon: Bell, permission: 'notifications.view' },
+    ]},
+    { label: 'Movimentos financeiros', items: [
+      { to: '/app/tesouraria/receitas', label: 'Receitas', short: 'Receitas', icon: TrendingUp, permission: 'finance.view' },
+      { to: '/app/tesouraria/despesas', label: 'Despesas', short: 'Despesas', icon: TrendingDown, permission: 'finance.view' },
+      { to: '/app/tesouraria/caixa', label: 'Movimentos de caixa', short: 'Caixa', icon: ArrowLeftRight, permission: 'finance.view' },
+      { to: '/app/tesouraria/fundos', label: 'Fundos e depósitos', short: 'Fundos', icon: Landmark, permission: 'finance.view' },
+    ]},
+    { label: 'Membros e contribuições', items: [
+      { to: '/app/tesouraria/quotas', label: 'Gestão de quotas', short: 'Quotas', icon: HandCoins, permission: 'finance.view' },
+      { to: '/app/tesouraria/historico-pagamentos', label: 'Histórico de pagamentos', short: 'Histórico', icon: History, permission: 'finance.view' },
+      { to: '/app/tesouraria/campanhas', label: 'Campanhas de arrecadação', short: 'Campanhas', icon: CircleDollarSign, permission: 'finance.view' },
+    ]},
+    { label: 'Planeamento financeiro', items: [
+      { to: '/app/orcamento', label: 'Orçamento anual', short: 'Orçamento', icon: PieChart, permission: 'finance.view' },
+      { to: '/app/orcamento/execucao', label: 'Execução orçamental', short: 'Execução', icon: BarChart3, permission: 'finance.view' },
+      { to: '/app/tesouraria/solicitacoes', label: 'Solicitações de pagamento', short: 'Solicitações', icon: FileCheck2, permission: 'finance.view' },
+      { to: '/app/tesouraria/autorizacoes', label: 'Autorizações', short: 'Autorizações', icon: Gavel, permission: 'finance.view' },
+    ]},
+    { label: 'Documentação', items: [
+      { to: '/app/tesouraria/recibos', label: 'Recibos', short: 'Recibos', icon: Receipt, permission: 'finance.view' },
+      { to: '/app/tesouraria/comprovativos', label: 'Comprovativos', short: 'Comprovativos', icon: FileCheck2, permission: 'finance.view' },
+      { to: '/app/documentos', label: 'Facturas e documentos', short: 'Documentos', icon: FolderOpen, permission: 'finance.view' },
+    ]},
+    { label: 'Prestação de contas', items: [
+      { to: '/app/relatorios', label: 'Relatórios financeiros', short: 'Relatórios', icon: FileBarChart, permission: 'reports.view' },
+      { to: '/app/tesouraria/prestacao/trimestral', label: 'Prestação trimestral', short: 'Trimestral', icon: FileText, permission: 'finance.view' },
+      { to: '/app/tesouraria/prestacao/semestral', label: 'Prestação semestral', short: 'Semestral', icon: FileText, permission: 'finance.view' },
+      { to: '/app/tesouraria/prestacao/anual', label: 'Prestação anual', short: 'Anual', icon: FileText, permission: 'finance.view' },
+    ]},
+    { label: 'Pessoal', items: [
+      { to: '/app/perfil', label: 'Meu perfil', short: 'Perfil', icon: UserCircle },
+      { to: '/app/seguranca', label: 'Alterar palavra-passe', short: 'Segurança', icon: Lock },
+    ]},
+  ];
+}
+
+
+const todayLabel = new Intl.DateTimeFormat('pt-AO', { weekday: 'short', day: '2-digit', month: 'short' }).format(new Date()).replace('.', '');
 
 export function AppLayout() {
   const { user, logout } = useAuth();
@@ -86,11 +143,18 @@ export function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const roleCodes = (user?.roles || []).map((r: any) => r.code);
+  const baseGroups = roleCodes.includes('VICE_DIRECTOR')
+    ? viceDirectorGroups()
+    : roleCodes.includes('TESOUREIRO')
+      ? treasurerGroups()
+      : directorGroups();
+
   const visibleGroups = useMemo(
-    () => groups
+    () => baseGroups
       .map((group) => ({ ...group, items: group.items.filter((item) => !item.permission || user?.permissions.includes(item.permission)) }))
       .filter((group) => group.items.length > 0),
-    [user],
+    [user, roleCodes.join(',')],
   );
   const visibleItems = useMemo(() => visibleGroups.flatMap((group) => group.items), [visibleGroups]);
 
@@ -110,14 +174,8 @@ export function AppLayout() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        setSearchOpen((value) => !value);
-      }
-      if (event.key === 'Escape') {
-        setSearchOpen(false);
-        setOpen(false);
-      }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setSearchOpen((value) => !value); }
+      if (event.key === 'Escape') { setSearchOpen(false); setOpen(false); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -126,23 +184,14 @@ export function AppLayout() {
   useEffect(() => {
     let live = true;
     api.get('/notifications')
-      .then(({ data }) => {
-        if (!live || !Array.isArray(data)) return;
-        setUnread(data.filter((item: any) => item.status === 'UNREAD').length);
-      })
+      .then(({ data }) => { if (live && Array.isArray(data)) setUnread(data.filter((item: any) => item.status === 'UNREAD').length); })
       .catch(() => undefined);
     return () => { live = false; };
   }, [location.pathname]);
 
-  useEffect(() => {
-    if (!searchOpen) setQuery('');
-  }, [searchOpen]);
+  useEffect(() => { if (!searchOpen) setQuery(''); }, [searchOpen]);
 
-  const go = (to: string) => {
-    setSearchOpen(false);
-    setOpen(false);
-    navigate(to);
-  };
+  const go = (to: string) => { setSearchOpen(false); setOpen(false); navigate(to); };
 
   const NavList = ({ mobile = false }: { mobile?: boolean }) => (
     <nav className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
@@ -158,14 +207,10 @@ export function AppLayout() {
                   to={item.to}
                   end={item.end}
                   onClick={() => mobile && setOpen(false)}
-                  className={({ isActive }) =>
-                    cn(
-                      'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[12.5px] font-medium transition-all duration-200',
-                      isActive
-                        ? 'bg-white/[0.075] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'
-                        : 'text-emerald-50/55 hover:bg-white/[0.045] hover:text-white',
-                    )
-                  }
+                  className={({ isActive }) => cn(
+                    'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[12.5px] font-medium transition-all duration-200',
+                    isActive ? 'bg-white/[0.075] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]' : 'text-emerald-50/55 hover:bg-white/[0.045] hover:text-white',
+                  )}
                 >
                   {({ isActive }) => (
                     <>
@@ -174,7 +219,7 @@ export function AppLayout() {
                         <Icon size={16} strokeWidth={1.9} />
                       </span>
                       <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                      {item.to === '/app/notificacoes' && unread > 0 && (
+                      {item.to.endsWith('/notificacoes') && unread > 0 && (
                         <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#f2c94c] px-1.5 text-[10px] font-bold text-[#0c1914]">{unread}</span>
                       )}
                     </>
@@ -195,15 +240,11 @@ export function AppLayout() {
           <img src="/images/favicon-emblem.png" alt="JIMUR" className="h-full w-full object-contain" />
         </div>
         <div className="min-w-0">
-          <div className="truncate text-[15px] font-bold tracking-tight text-white">
-            JIMUR <span className="text-[#f2c94c]">CONECT</span>
-          </div>
+          <div className="truncate text-[15px] font-bold tracking-tight text-white">JIMUR <span className="text-[#f2c94c]">CONECT</span></div>
           <div className="text-[9px] font-semibold uppercase tracking-[0.24em] text-emerald-200/45">Intranet oficial</div>
         </div>
         {mobile && (
-          <button onClick={() => setOpen(false)} className="ml-auto rounded-lg p-2 text-emerald-100/60 hover:bg-white/10 hover:text-white" aria-label="Fechar menu">
-            <X size={18} />
-          </button>
+          <button onClick={() => setOpen(false)} className="ml-auto rounded-lg p-2 text-emerald-100/60 hover:bg-white/10 hover:text-white" aria-label="Fechar menu"><X size={18} /></button>
         )}
       </div>
       <div className="mx-4 h-px bg-white/[0.07]" />
@@ -218,10 +259,7 @@ export function AppLayout() {
             </span>
             <ChevronRight size={14} className="text-emerald-100/30" />
           </button>
-          <button
-            onClick={() => void logout()}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/[0.06] px-3 py-2 text-[11px] font-medium text-emerald-100/50 transition hover:border-white/10 hover:bg-white/[0.06] hover:text-white"
-          >
+          <button onClick={() => void logout()} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/[0.06] px-3 py-2 text-[11px] font-medium text-emerald-100/50 transition hover:border-white/10 hover:bg-white/[0.06] hover:text-white">
             <LogOut size={13} /> Terminar sessão
           </button>
         </div>
@@ -231,54 +269,35 @@ export function AppLayout() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] lg:grid lg:grid-cols-[272px_1fr]">
-      <aside className="sticky top-0 hidden h-screen flex-col overflow-hidden border-r border-white/[0.05] bg-[#0a1712] lg:flex">
-        <Sidebar />
-      </aside>
-
+      <aside className="sticky top-0 hidden h-screen flex-col overflow-hidden border-r border-white/[0.05] bg-[#0a1712] lg:flex"><Sidebar /></aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <aside className="absolute left-0 top-0 flex h-full w-[290px] flex-col bg-[#0a1712] shadow-2xl">
-            <Sidebar mobile />
-          </aside>
+          <aside className="absolute left-0 top-0 flex h-full w-[290px] flex-col bg-[#0a1712] shadow-2xl"><Sidebar mobile /></aside>
         </div>
       )}
-
       <div className="min-w-0">
         <header className="sticky top-0 z-30 border-b border-[var(--border)]/80 bg-white/85 backdrop-blur-xl">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
-            <button onClick={() => setOpen(true)} className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Abrir menu">
-              <Menu size={20} />
-            </button>
-
+            <button onClick={() => setOpen(true)} className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Abrir menu"><Menu size={20} /></button>
             <div className="hidden min-w-0 items-center gap-2 text-sm sm:flex">
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Intranet</span>
               <ChevronRight size={13} className="text-slate-300" />
               <span className="truncate font-semibold text-slate-800">{active?.label || 'JIMUR CONECT'}</span>
             </div>
             <div className="truncate text-sm font-semibold text-slate-900 sm:hidden">{active?.short || 'JIMUR CONECT'}</div>
-
             <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-              <button
-                onClick={() => setSearchOpen(true)}
-                className="group flex h-9 items-center gap-2 rounded-xl border border-[var(--border)] bg-white px-2.5 text-slate-400 shadow-sm transition hover:border-slate-300 hover:text-slate-600 sm:px-3"
-                aria-label="Pesquisar"
-              >
+              <button onClick={() => setSearchOpen(true)} className="group flex h-9 items-center gap-2 rounded-xl border border-[var(--border)] bg-white px-2.5 text-slate-400 shadow-sm transition hover:border-slate-300 hover:text-slate-600 sm:px-3" aria-label="Pesquisar">
                 <Search size={15} />
                 <span className="hidden text-[12px] font-medium md:inline">Pesquisar</span>
-                <kbd className="hidden items-center gap-0.5 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 md:flex">
-                  <Command size={9} /> K
-                </kbd>
+                <kbd className="hidden items-center gap-0.5 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 md:flex"><Command size={9} /> K</kbd>
               </button>
-
               <span className="hidden h-8 w-px bg-slate-200 lg:block" />
               <span className="hidden text-[12px] font-medium capitalize text-slate-500 lg:inline">{todayLabel}</span>
-
               <NavLink to="/app/notificacoes" className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800" aria-label="Notificações">
                 <Bell size={17} />
                 {unread > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#e5b32a] ring-2 ring-white" />}
               </NavLink>
-
               <NavLink to="/app/perfil" className="ml-1 flex items-center gap-2.5 rounded-xl py-1 pl-1 pr-2 transition hover:bg-slate-50">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#176b55] to-[#0e4437] text-[11px] font-bold text-white shadow-sm">{initials}</span>
                 <span className="hidden text-left lg:block">
@@ -289,11 +308,8 @@ export function AppLayout() {
             </div>
           </div>
         </header>
-
         <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <div className="mx-auto max-w-[1560px]">
-            <Outlet />
-          </div>
+          <div className="mx-auto max-w-[1560px]"><Outlet /></div>
         </main>
       </div>
 
@@ -302,13 +318,7 @@ export function AppLayout() {
           <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/20 bg-white shadow-2xl" onMouseDown={(event) => event.stopPropagation()}>
             <div className="flex items-center gap-3 border-b border-slate-100 px-4">
               <Search size={17} className="text-slate-400" />
-              <input
-                autoFocus
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Ir para um módulo ou página..."
-                className="h-14 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
-              />
+              <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ir para um módulo ou página..." className="h-14 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" />
               <kbd className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400">ESC</kbd>
             </div>
             <div className="max-h-[340px] overflow-y-auto p-2">
@@ -316,11 +326,7 @@ export function AppLayout() {
               {results.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <button
-                    key={item.to}
-                    onClick={() => go(item.to)}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-slate-50"
-                  >
+                  <button key={item.to} onClick={() => go(item.to)} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-slate-50">
                     <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500"><Icon size={16} /></span>
                     <span className="flex-1 truncate text-[13px] font-medium text-slate-700">{item.label}</span>
                     <ChevronRight size={14} className="text-slate-300" />
@@ -328,9 +334,7 @@ export function AppLayout() {
                 );
               })}
             </div>
-            <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-2 text-[10.5px] text-slate-400">
-              Navegação rápida JIMUR CONECT
-            </div>
+            <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-2 text-[10.5px] text-slate-400">Navegação rápida JIMUR CONECT</div>
           </div>
         </div>
       )}

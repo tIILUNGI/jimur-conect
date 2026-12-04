@@ -74,16 +74,23 @@ const ROLE_DEFS: Array<{ code: string; name: string; description: string; perms:
   {
     code: ROLE_CODES.VICE_DIRECTOR,
     name: 'Vice-Director',
-    description: 'Acompanhamento institucional e supervisão organizacional. Sem acesso a módulos operacionais de outros perfis.',
+    description: 'Acompanhamento institucional e supervis?o das secretarias e classes. Substitui o Director em caso de impedimento ou vaga. Sem gest?o de contas ou edi??o directa de registos operacionais.',
     perms: [
-      PERMISSIONS.ORGANIZATION_VIEW, PERMISSIONS.REPORTS_VIEW, PERMISSIONS.STATISTICS_VIEW, PERMISSIONS.NOTIFICATIONS_VIEW,
+      PERMISSIONS.MEMBERS_VIEW,
+      PERMISSIONS.ORGANIZATION_VIEW,
+      PERMISSIONS.ACTIVITIES_VIEW,
+      PERMISSIONS.SECRETARIAT_VIEW,
+      PERMISSIONS.REPORTS_VIEW,
+      PERMISSIONS.STATISTICS_VIEW,
+      PERMISSIONS.NOTIFICATIONS_VIEW,
     ],
   },
   {
     code: ROLE_CODES.TESOUREIRO,
-    name: 'Tesoureiro',
-    description: 'Gestão financeira e patrimonial. Sem acesso a Secretariado Executivo, gestão de membros ou gestão de contas.',
+    name: 'Tesoureiro(a)',
+    description: 'Gest?o financeira e patrimonial: receitas, despesas, quotas, or?amento, campanhas, fundos e presta??o de contas. Sem gest?o de contas ou secretariado executivo.',
     perms: [
+      PERMISSIONS.ACTIVITIES_VIEW,
       PERMISSIONS.FINANCE_VIEW, PERMISSIONS.FINANCE_MANAGE,
       PERMISSIONS.ASSETS_VIEW, PERMISSIONS.ASSETS_MANAGE,
       PERMISSIONS.REPORTS_VIEW, PERMISSIONS.STATISTICS_VIEW, PERMISSIONS.NOTIFICATIONS_VIEW,
