@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '../features/authentication/AuthProvider';
 import { LoginPage } from '../features/authentication/LoginPage';
 import { PasswordRecoveryPage } from '../features/authentication/PasswordRecoveryPage';
+import { ChangePasswordPage } from '../features/authentication/ChangePasswordPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { UsersPage } from '../features/users/UsersPage';
 import { MembersPage } from '../features/members/MembersPage';
@@ -17,15 +18,20 @@ import { NotificationsPage } from '../features/notifications/NotificationsPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { AppLayout } from '../layouts/AppLayout';
 import { ProtectedRoute } from '../routes/ProtectedRoute';
+import { LandingPage } from '../features/landing/LandingPage';
+import { GalleryPage } from '../features/landing/GalleryPage';
 
 export function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
+    <BrowserRouter>
+      <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/recuperar-palavra-passe" element={<PasswordRecoveryPage />} />
-          <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+          <Route path="/alterar-palavra-passe" element={<ProtectedRoute><ChangePasswordPage /></ProtectedRoute>} />
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/galeria" element={<GalleryPage />} />
+          <Route path="/app" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
             <Route index element={<DashboardPage />} />
             <Route path="membros" element={<MembersPage />} />
             <Route path="organizacao" element={<OrganizationPage />} />
@@ -42,7 +48,7 @@ export function App() {
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }

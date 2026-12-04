@@ -14,12 +14,32 @@ dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  const webOrigin = process.env.WEB_ORIGIN ?? 'http://localhost:5173';
+  const isProd = process.env.NODE_ENV === 'production';
+  if (isProd) app.getHttpAdapter().getInstance().set('trust proxy', 1);
 
   app.use(helmet());
   app.use(cookieParser());
+  app.use((req: any, res: any, next: any) => {
+    const method = req.method?.toUpperCase();
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+      const origin = req.headers.origin;
+      if (origin && origin !== webOrigin) {
+        return res.status(403).json({ statusCode: 403, message: 'Origem não permitida.' });
+      }
+      // In production, require Origin/Referer for cookie-authenticated mutating requests
+      if (isProd && !origin) {
+        const referer = req.headers.referer;
+        if (!referer || !referer.startsWith(webOrigin)) {
+          return res.status(403).json({ statusCode: 403, message: 'Origem não permitida.' });
+        }
+      }
+    }
+    next();
+  });
   app.setGlobalPrefix('api/v1');
   app.enableCors({
-    origin: process.env.WEB_ORIGIN ?? 'http://localhost:5173',
+    origin: webOrigin,
     credentials: true,
   });
   app.useGlobalPipes(

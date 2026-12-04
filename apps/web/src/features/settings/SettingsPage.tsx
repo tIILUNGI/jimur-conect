@@ -12,7 +12,7 @@ export function SettingsPage() {
     { name: 'M.E.O. Oficial', status: 'Pendente validação' },
   ];
   const chartData = [
-    { name: 'Activos', value: modules.filter(m => m.status === 'Activo').length, fill: '#1f5c4d' },
+    { name: 'Activos', value: modules.filter(m => m.status === 'Activo').length, fill: '#1a6b57' },
     { name: 'Pendentes', value: modules.filter(m => m.status !== 'Activo').length, fill: '#d97706' },
   ];
 
@@ -20,15 +20,15 @@ export function SettingsPage() {
     <PageHeader title="Definições" subtitle="Configurações do sistema e parâmetros institucionais." />
 
     <div className="grid gap-4 sm:grid-cols-3">
-      <Card className="p-5"><div className="text-sm text-slate-500">Módulos activos</div><div className="mt-2 text-3xl font-semibold text-emerald-700">{chartData[0].value}</div></Card>
-      <Card className="p-5"><div className="text-sm text-slate-500">Pendentes validação</div><div className="mt-2 text-3xl font-semibold text-amber-700">{chartData[1].value}</div></Card>
-      <Card className="p-5"><div className="text-sm text-slate-500">Perfil de segurança</div><div className="mt-2 text-3xl font-semibold">RBAC</div></Card>
+      <Card className="p-5"><div className="text-sm text-slate-500">Módulos activos</div><div className="mt-2 text-3xl font-bold tracking-tight text-emerald-700">{chartData[0].value}</div></Card>
+      <Card className="p-5"><div className="text-sm text-slate-500">Pendentes validação</div><div className="mt-2 text-3xl font-bold tracking-tight text-amber-700">{chartData[1].value}</div></Card>
+      <Card className="p-5"><div className="text-sm text-slate-500">Perfil de segurança</div><div className="mt-2 text-3xl font-bold tracking-tight">RBAC</div></Card>
     </div>
 
     <Card className="p-5">
       <h2 className="text-base font-semibold text-slate-900 mb-1">Estado dos módulos</h2>
-      <p className="text-sm text-slate-500 mb-4">Visão geral da maturidade funcional</p>
-      <div className="h-48"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData}><CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" /><XAxis dataKey="name" tick={{fontSize:12}} /><YAxis allowDecimals={false} tick={{fontSize:12}} /><Tooltip /><Bar dataKey="value" name="Módulos" radius={[6,6,0,0]}>{chartData.map((d,i)=><Cell key={i} fill={d.fill} />)}</Bar></BarChart></ResponsiveContainer></div>
+      <p className="text-sm text-slate-500 mb-5">Visão geral da maturidade funcional</p>
+      <div className="h-48"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData}><CartesianGrid strokeDasharray="3 3" stroke="#edf2ef" vertical={false} /><XAxis dataKey="name" tick={{fontSize:12,fill:"#64748b"}} axisLine={false} tickLine={false} /><YAxis allowDecimals={false} tick={{fontSize:12,fill:"#64748b"}} axisLine={false} tickLine={false} /><Tooltip cursor={{fill:"#f8fafc"}} contentStyle={{borderRadius:12,border:"1px solid #e5ebe7",boxShadow:"0 8px 24px rgba(15,26,22,0.06)"}} /><Bar dataKey="value" name="Módulos" radius={[8,8,0,0]}>{chartData.map((d,i)=><Cell key={i} fill={d.fill} />)}</Bar></BarChart></ResponsiveContainer></div>
     </Card>
 
     <div className="grid gap-4 lg:grid-cols-2">

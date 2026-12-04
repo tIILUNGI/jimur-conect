@@ -2,10 +2,11 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import { ActivityExecutionStatus } from '@prisma/client';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class ActivitiesService {
-  constructor(private prisma: PrismaService, private audit: AuditService) {}
+  constructor(private prisma: PrismaService, private audit: AuditService, private notifications: NotificationsService) {}
 
   private isGlobal(actor?: { id: string; permissions?: string[] }) {
     const p = actor?.permissions || [];
@@ -77,6 +78,11 @@ export class ActivitiesService {
       data: { activityId: activity.id, previousStatus: null, newStatus: 'PENDING', previousReview: null, newReview: initialReview, changedById: actorId, reason: canReview ? 'Criação/aprovação da actividade' : 'Criação da actividade - pendente de aprovação' },
     });
     await this.audit.log({ actorUserId: actorId, action: 'ACTIVITY_CREATED', entityType: 'Activity', entityId: activity.id, metadata: { committeeId: dto.committeeId, reviewStatus: initialReview } });
+    if (initialReview === 'SUBMITTED') {
+      try {
+        await this.notifications.notifyByPermission('activities.review', 'Actividade aguarda aprovação', `A actividade "${activity.title}" foi submetida e aguarda aprovação.`, 'ACTIVITY');
+      } catch { /* notificação não deve bloquear o fluxo principal */ }
+    }
     return activity;
   }
 
@@ -149,6 +155,15 @@ export class ActivitiesService {
       },
     });
     await this.audit.log({ actorUserId: actorId, action: 'ACTIVITY_REVIEW_STATUS_CHANGED', entityType: 'Activity', entityId: id, metadata: { from: activity.reviewStatus, to: dto.reviewStatus } });
+    if (activity.createdBy && activity.createdBy !== actorId && (dto.reviewStatus === 'VALIDATED' || dto.reviewStatus === 'RETURNED')) {
+      try {
+        const title = dto.reviewStatus === 'VALIDATED' ? 'Actividade aprovada' : 'Actividade devolvida para revisão';
+        const msg = dto.reviewStatus === 'VALIDATED'
+          ? `A actividade "${activity.title}" foi aprovada.`
+          : `A actividade "${activity.title}" foi devolvida para revisão.${dto.reason ? ` Motivo: ${dto.reason}` : ''}`;
+        await this.notifications.createForUser(activity.createdBy, title, msg, 'ACTIVITY');
+      } catch { /* notificação não deve bloquear o fluxo principal */ }
+    }
     return updated;
   }
 

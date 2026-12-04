@@ -34,3 +34,6 @@ storage/local/
 
 # Prisma
 apps/api/prisma/dev.db
+
+storage/
+uploads/

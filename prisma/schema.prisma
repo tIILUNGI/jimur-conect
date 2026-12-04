@@ -120,6 +120,7 @@ model User {
   financialTransactions   FinancialTransaction[] @relation("FinancialCreatedBy")
   notifications           Notification[]
   reportsCreated          Report[]             @relation("ReportCreatedBy")
+  storedFilesUploaded     StoredFile[]         @relation("StoredFileUploadedBy")
 
   @@index([status])
 }
@@ -633,4 +634,31 @@ model Notification {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, status])
+}
+
+
+enum StoredFileKind {
+  DOCUMENT
+  RECEIPT
+  EVIDENCE
+  OTHER
+}
+
+model StoredFile {
+  id           String         @id @default(uuid())
+  originalName String
+  mimeType     String
+  size         Int
+  storagePath  String
+  kind         StoredFileKind @default(OTHER)
+  entityType   String?
+  entityId     String?
+  uploadedById String?
+  createdAt    DateTime       @default(now())
+
+  uploadedBy User? @relation("StoredFileUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([uploadedById])
+  @@map("stored_files")
 }

@@ -13,21 +13,21 @@ export function NotificationsPage() {
 
   const unread = items.filter(n => n.status === 'UNREAD').length;
   const read = items.length - unread;
-  const chartData = [{ name: 'Não lidas', value: unread, fill: '#d97706' }, { name: 'Lidas', value: read, fill: '#1f5c4d' }];
+  const chartData = [{ name: 'Não lidas', value: unread, fill: '#d97706' }, { name: 'Lidas', value: read, fill: '#1a6b57' }];
 
   return <div className="space-y-6">
     <PageHeader title="Notificações" subtitle="Alertas e comunicações do sistema." actions={<Button variant="secondary" onClick={()=>void readAll()}>Marcar todas como lidas</Button>} />
 
     <div className="grid gap-4 sm:grid-cols-3">
-      <Card className="p-5"><div className="text-sm text-slate-500">Total</div><div className="mt-2 text-3xl font-semibold">{items.length}</div></Card>
-      <Card className="p-5"><div className="text-sm text-slate-500">Não lidas</div><div className="mt-2 text-3xl font-semibold text-amber-700">{unread}</div></Card>
-      <Card className="p-5"><div className="text-sm text-slate-500">Lidas</div><div className="mt-2 text-3xl font-semibold text-emerald-700">{read}</div></Card>
+      <Card className="p-5"><div className="text-sm text-slate-500">Total</div><div className="mt-2 text-3xl font-bold tracking-tight">{items.length}</div></Card>
+      <Card className="p-5"><div className="text-sm text-slate-500">Não lidas</div><div className="mt-2 text-3xl font-bold tracking-tight text-amber-700">{unread}</div></Card>
+      <Card className="p-5"><div className="text-sm text-slate-500">Lidas</div><div className="mt-2 text-3xl font-bold tracking-tight text-emerald-700">{read}</div></Card>
     </div>
 
     <Card className="p-5">
       <h2 className="text-base font-semibold text-slate-900 mb-1">Estado das notificações</h2>
-      <p className="text-sm text-slate-500 mb-4">Leitura e pendências</p>
-      <div className="h-48"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData}><CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" /><XAxis dataKey="name" tick={{fontSize:12}} /><YAxis allowDecimals={false} tick={{fontSize:12}} /><Tooltip /><Bar dataKey="value" name="Notificações" radius={[6,6,0,0]}>{chartData.map((d,i)=><Cell key={i} fill={d.fill} />)}</Bar></BarChart></ResponsiveContainer></div>
+      <p className="text-sm text-slate-500 mb-5">Leitura e pendências</p>
+      <div className="h-48"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData}><CartesianGrid strokeDasharray="3 3" stroke="#edf2ef" vertical={false} /><XAxis dataKey="name" tick={{fontSize:12,fill:"#64748b"}} axisLine={false} tickLine={false} /><YAxis allowDecimals={false} tick={{fontSize:12,fill:"#64748b"}} axisLine={false} tickLine={false} /><Tooltip cursor={{fill:"#f8fafc"}} contentStyle={{borderRadius:12,border:"1px solid #e5ebe7",boxShadow:"0 8px 24px rgba(15,26,22,0.06)"}} /><Bar dataKey="value" name="Notificações" radius={[8,8,0,0]}>{chartData.map((d,i)=><Cell key={i} fill={d.fill} />)}</Bar></BarChart></ResponsiveContainer></div>
     </Card>
 
     <Card className="divide-y divide-slate-100">

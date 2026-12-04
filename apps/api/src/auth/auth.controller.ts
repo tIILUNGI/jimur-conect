@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Req, Res } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -23,6 +24,7 @@ export class AuthController {
   constructor(private auth: AuthService) {}
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @Post('login')
   async login(@Body() dto: LoginDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const result = await this.auth.validateLogin(dto.email, dto.password, req.ip, req.headers['user-agent']);
@@ -32,6 +34,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 30 } })
   @Post('refresh')
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const token = req.cookies?.['refresh_token'];
@@ -56,12 +59,14 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 5 } })
   @Post('password-recovery/request')
   async requestRecovery(@Body() dto: PasswordRecoveryRequestDto, @Req() req: Request) {
     return this.auth.requestPasswordRecovery(dto.email, req.ip, req.headers['user-agent']);
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 5 } })
   @Post('password-recovery/confirm')
   async confirmRecovery(@Body() dto: PasswordRecoveryConfirmDto, @Req() req: Request) {
     return this.auth.confirmPasswordRecovery(dto.token, dto.newPassword, req.ip, req.headers['user-agent']);

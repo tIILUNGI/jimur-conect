@@ -59,7 +59,13 @@ export function CommitteeWorkspacePage() {
   const statusTone = (s: string) => s === 'REALIZED' ? 'green' : s === 'NOT_REALIZED' ? 'red' : 'amber';
   const statusLabel = (s: string) => s === 'REALIZED' ? 'REALIZADA' : s === 'NOT_REALIZED' ? 'NÃO REALIZADA' : 'PENDENTE';
 
-  if (!ws) return <div className="text-sm text-slate-500">A carregar espaço da comissão...</div>;
+  if (!ws) return (
+    <div className="space-y-4 animate-pulse">
+      <div className="h-10 w-64 rounded-xl bg-slate-200/70" />
+      <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-6">{Array.from({length:6}).map((_,i)=><div key={i} className="h-24 rounded-2xl bg-slate-200/60" />)}</div>
+      <div className="h-64 rounded-2xl bg-slate-200/50" />
+    </div>
+  );
 
   return (
     <div>
@@ -68,8 +74,8 @@ export function CommitteeWorkspacePage() {
         subtitle={ws.committee.description || 'Espaço de trabalho da comissão.'}
         actions={<Link to="/organizacao" className="text-sm font-medium text-[var(--primary)] hover:underline">Voltar à Organização</Link>}
       />
-      {notice && <div className="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">{notice}</div>}
-      {error && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{String(error)}</div>}
+      {notice && <div className="mb-4 rounded-xl border border-emerald-200/80 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
+      {error && <div className="mb-4 rounded-xl border border-red-200/80 bg-red-50 px-4 py-3 text-sm text-red-700">{String(error)}</div>}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
         <Card className="p-4"><div className="text-sm text-slate-500">Membros</div><div className="text-2xl font-semibold">{ws.stats.members}</div></Card>
@@ -85,11 +91,11 @@ export function CommitteeWorkspacePage() {
           <div className="mb-4 flex items-center justify-between"><h2 className="font-semibold text-slate-900">Membros da comissão</h2></div>
           {canManage && (
             <form onSubmit={addMember} className="mb-4 grid gap-3 sm:grid-cols-3">
-              <select className="rounded-md border border-slate-300 px-3 py-2 text-sm" value={memberForm.userId} onChange={e=>setMemberForm({...memberForm,userId:e.target.value})} required>
+              <select className="rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#1a6b57] focus:ring-4 focus:ring-[#1a6b57]/10" value={memberForm.userId} onChange={e=>setMemberForm({...memberForm,userId:e.target.value})} required>
                 <option value="">Utilizador</option>
                 {users.map(u => <option key={u.id} value={u.id}>{u.fullName}</option>)}
               </select>
-              <select className="rounded-md border border-slate-300 px-3 py-2 text-sm" value={memberForm.role} onChange={e=>setMemberForm({...memberForm,role:e.target.value})}>
+              <select className="rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#1a6b57] focus:ring-4 focus:ring-[#1a6b57]/10" value={memberForm.role} onChange={e=>setMemberForm({...memberForm,role:e.target.value})}>
                 <option value="SECRETARIO">Secretário(a)</option>
                 <option value="VICE_SECRETARIO">Vice-Secretário(a)</option>
                 <option value="COLABORADOR">Colaborador</option>
@@ -98,12 +104,12 @@ export function CommitteeWorkspacePage() {
             </form>
           )}
           <div className="overflow-x-auto">
-            <table className="min-w-full text-sm"><thead className="bg-slate-50"><tr><th className="px-3 py-2 text-left">Nome</th><th className="px-3 py-2 text-left">Papel</th><th className="px-3 py-2 text-left">Email</th>{canManage && <th className="px-3 py-2"></th>}</tr></thead>
+            <table className="min-w-full"><thead><tr className="border-b border-slate-100"><th className="px-4 py-3 text-left">Nome</th><th className="px-4 py-3 text-left">Papel</th><th className="px-4 py-3 text-left">Email</th>{canManage && <th className="px-4 py-3"></th>}</tr></thead>
               <tbody>
                 {ws.committee.members.map(m => (
-                  <tr key={m.id} className="border-t"><td className="px-3 py-2 font-medium">{m.user.fullName}</td><td className="px-3 py-2">{m.role}</td><td className="px-3 py-2 text-slate-600">{m.user.email}</td>{canManage && <td className="px-3 py-2"><button onClick={() => void removeMember(m.id)} className="text-xs text-red-600 hover:underline">Remover</button></td>}</tr>
+                  <tr key={m.id} className="border-t"><td className="px-4 py-3 font-medium">{m.user.fullName}</td><td className="px-4 py-3">{m.role}</td><td className="px-4 py-3 text-slate-600">{m.user.email}</td>{canManage && <td className="px-4 py-3"><button onClick={() => void removeMember(m.id)} className="text-xs text-red-600 hover:underline">Remover</button></td>}</tr>
                 ))}
-                {ws.committee.members.length === 0 && <tr><td colSpan={canManage?4:3} className="px-3 py-3 text-slate-500">Sem membros atribuídos.</td></tr>}
+                {ws.committee.members.length === 0 && <tr><td colSpan={canManage?4:3} className="px-4 py-8 text-center text-sm text-slate-500">Sem membros atribuídos.</td></tr>}
               </tbody>
             </table>
           </div>
@@ -113,7 +119,7 @@ export function CommitteeWorkspacePage() {
           <div className="mb-4 flex items-center justify-between"><h2 className="font-semibold text-slate-900">Relatórios da comissão</h2><Link to="/relatorios" className="text-sm text-[var(--primary)] hover:underline">Ver relatórios</Link></div>
           <div className="space-y-3">
             {ws.reports.map(r => (
-              <div key={r.id} className="rounded-lg border border-slate-200 p-3">
+              <div key={r.id} className="rounded-xl border border-slate-100 bg-slate-50/40 p-4">
                 <div className="font-medium text-slate-900">{r.title}</div>
                 <div className="text-xs text-slate-500">{r.type} · {r.status} · {new Date(r.createdAt).toLocaleDateString('pt-AO')}</div>
               </div>
@@ -126,12 +132,12 @@ export function CommitteeWorkspacePage() {
       <Card className="mt-6 p-5">
         <div className="mb-4 flex items-center justify-between"><h2 className="font-semibold text-slate-900">Actividades da comissão</h2><Link to={`/actividades?committeeId=${ws.committee.id}`} className="text-sm text-[var(--primary)] hover:underline">Gerir actividades</Link></div>
         <div className="overflow-x-auto">
-          <table className="min-w-full text-sm"><thead className="bg-slate-50"><tr><th className="px-3 py-2 text-left">Actividade</th><th className="px-3 py-2 text-left">Tipo</th><th className="px-3 py-2 text-left">Data prevista</th><th className="px-3 py-2 text-left">Execução</th><th className="px-3 py-2 text-left">Revisão</th></tr></thead>
+          <table className="min-w-full"><thead><tr className="border-b border-slate-100"><th className="px-4 py-3 text-left">Actividade</th><th className="px-4 py-3 text-left">Tipo</th><th className="px-4 py-3 text-left">Data prevista</th><th className="px-4 py-3 text-left">Execução</th><th className="px-4 py-3 text-left">Revisão</th></tr></thead>
             <tbody>
               {ws.activities.map(a => (
-                <tr key={a.id} className="border-t"><td className="px-3 py-2 font-medium">{a.title}</td><td className="px-3 py-2">{a.type === 'PLANNED' ? 'Programada' : 'Adicional'}</td><td className="px-3 py-2">{a.plannedDate ? new Date(a.plannedDate).toLocaleDateString('pt-AO') : '—'}</td><td className="px-3 py-2"><Badge tone={statusTone(a.executionStatus) as any}>{statusLabel(a.executionStatus)}</Badge></td><td className="px-3 py-2">{a.reviewStatus}</td></tr>
+                <tr key={a.id} className="border-t"><td className="px-4 py-3 font-medium">{a.title}</td><td className="px-4 py-3">{a.type === 'PLANNED' ? 'Programada' : 'Adicional'}</td><td className="px-4 py-3">{a.plannedDate ? new Date(a.plannedDate).toLocaleDateString('pt-AO') : '—'}</td><td className="px-4 py-3"><Badge tone={statusTone(a.executionStatus) as any}>{statusLabel(a.executionStatus)}</Badge></td><td className="px-4 py-3">{a.reviewStatus}</td></tr>
               ))}
-              {ws.activities.length === 0 && <tr><td colSpan={5} className="px-3 py-3 text-slate-500">Sem actividades registadas para esta comissão.</td></tr>}
+              {ws.activities.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-500">Sem actividades registadas para esta comissão.</td></tr>}
             </tbody>
           </table>
         </div>

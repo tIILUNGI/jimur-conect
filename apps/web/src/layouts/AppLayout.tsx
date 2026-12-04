@@ -1,8 +1,8 @@
 ﻿import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Users, Building2, CalendarDays, FileText, Wallet, Package,
-  BarChart3, Bell, Settings, LogOut, Menu, X, Shield, ClipboardList, Search,
+  BarChart3, Bell, Settings, LogOut, Menu, X, Shield, ClipboardList, ChevronRight,
 } from 'lucide-react';
 import { useAuth } from '../features/authentication/AuthContext';
 import { cn } from '../lib/cn';
@@ -25,10 +25,14 @@ const nav = [
 export function AppLayout() {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const location = useLocation();
   const items = nav.filter((i) => !i.permission || user?.permissions.includes(i.permission));
+  const active = items.find((i) => (i.end ? location.pathname === i.to : location.pathname.startsWith(i.to)));
+  const initials = user?.fullName?.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || 'JC';
 
   const Nav = ({ mobile = false }: { mobile?: boolean }) => (
-    <nav className="space-y-1 px-3 py-4">
+    <nav className="flex flex-1 flex-col gap-1 px-3 py-4">
+      <div className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Menu</div>
       {items.map((item) => {
         const Icon = item.icon;
         return (
@@ -39,87 +43,101 @@ export function AppLayout() {
             onClick={() => mobile && setOpen(false)}
             className={({ isActive }) =>
               cn(
-                'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all',
+                'group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all duration-200',
                 isActive
-                  ? 'bg-emerald-500/15 text-white ring-1 ring-inset ring-emerald-400/20'
-                  : 'text-slate-300 hover:bg-white/5 hover:text-white',
+                  ? 'bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                  : 'text-slate-400 hover:bg-white/[0.06] hover:text-slate-100',
               )
             }
           >
-            <Icon size={18} />
-            <span>{item.label}</span>
+            {({ isActive }) => (
+              <>
+                <span className={cn('flex h-8 w-8 items-center justify-center rounded-lg transition-colors', isActive ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400 group-hover:text-slate-200')}>
+                  <Icon size={17} strokeWidth={1.8} />
+                </span>
+                <span className="flex-1">{item.label}</span>
+                {isActive && <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />}
+              </>
+            )}
           </NavLink>
         );
       })}
     </nav>
   );
 
-  const initials = user?.fullName?.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || 'JC';
+  const SidebarContent = ({ mobile = false }: { mobile?: boolean }) => (
+    <>
+      <div className="px-5 py-6">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-sm font-bold text-white shadow-lg shadow-emerald-900/40">JC</div>
+          <div>
+            <div className="text-[15px] font-semibold tracking-tight text-white">JIMUR CONECT</div>
+            <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-emerald-400/70">Intranet</div>
+          </div>
+        </div>
+      </div>
+      <div className="flex-1 overflow-y-auto"><Nav mobile={mobile} /></div>
+      <div className="p-3">
+        <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500/30 to-emerald-500/10 text-xs font-semibold text-emerald-200 ring-1 ring-emerald-400/20">{initials}</div>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-medium text-slate-200">{user?.fullName}</div>
+              <div className="truncate text-[11px] text-slate-500">{user?.roles.map((r) => r.name).join(', ')}</div>
+            </div>
+          </div>
+          <button onClick={() => void logout()} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-400 transition hover:bg-white/[0.06] hover:text-white">
+            <LogOut size={14} /> Terminar sessão
+          </button>
+        </div>
+      </div>
+    </>
+  );
 
   return (
-    <div className="min-h-screen bg-[#f3f6f4] lg:grid lg:grid-cols-[280px_1fr]">
-      <aside className="hidden border-r border-slate-800 bg-[#0f1f1a] lg:flex lg:flex-col">
-        <div className="border-b border-white/10 px-6 py-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500 text-sm font-bold text-white shadow-lg shadow-emerald-900/30">JC</div>
-            <div>
-              <div className="text-sm font-semibold tracking-wide text-white">JIMUR CONECT</div>
-              <div className="text-[11px] uppercase tracking-[0.18em] text-emerald-300/70">Intranet Corporativa</div>
-            </div>
-          </div>
-        </div>
-        <div className="flex-1 overflow-y-auto"><Nav /></div>
-        <div className="border-t border-white/10 p-4">
-          <div className="rounded-xl bg-white/5 p-3 ring-1 ring-inset ring-white/10">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/20 text-xs font-semibold text-emerald-200">{initials}</div>
-              <div className="min-w-0">
-                <div className="truncate text-sm font-medium text-white">{user?.fullName}</div>
-                <div className="truncate text-xs text-slate-400">{user?.roles.map((r) => r.name).join(', ')}</div>
-              </div>
-            </div>
-            <button onClick={() => void logout()} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white">
-              <LogOut size={14} /> Terminar sessão
-            </button>
-          </div>
-        </div>
+    <div className="min-h-screen bg-[var(--bg)] lg:grid lg:grid-cols-[272px_1fr]">
+      <aside className="hidden border-r border-white/[0.06] bg-[#0c1914] lg:flex lg:flex-col">
+        <SidebarContent />
       </aside>
 
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-slate-900/50" onClick={() => setOpen(false)} />
-          <aside className="absolute left-0 top-0 h-full w-[290px] bg-[#0f1f1a] shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
-              <div className="font-semibold text-white">JIMUR CONECT</div>
-              <button onClick={() => setOpen(false)} className="rounded-md p-2 text-slate-300 hover:bg-white/10"><X size={18} /></button>
+          <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
+          <aside className="absolute left-0 top-0 flex h-full w-[280px] flex-col bg-[#0c1914] shadow-2xl">
+            <div className="flex items-center justify-between px-5 py-5">
+              <div className="text-sm font-semibold text-white">JIMUR CONECT</div>
+              <button onClick={() => setOpen(false)} className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white"><X size={18} /></button>
             </div>
-            <Nav mobile />
+            <div className="flex flex-1 flex-col overflow-y-auto"><SidebarContent mobile /></div>
           </aside>
         </div>
       )}
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur sm:px-6">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setOpen(true)} className="rounded-lg p-2 hover:bg-slate-100 lg:hidden"><Menu size={20} /></button>
-            <div>
-              <div className="text-sm font-semibold text-slate-900">Juventude Metodista Unida de Redentor</div>
-              <div className="text-xs text-slate-500">Sistema de gestão institucional · Intranet</div>
+        <header className="sticky top-0 z-30 border-b border-[var(--border)]/80 bg-white/80 backdrop-blur-xl">
+          <div className="flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-3">
+              <button onClick={() => setOpen(true)} className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 lg:hidden"><Menu size={20} /></button>
+              <div className="hidden items-center gap-2 text-sm sm:flex">
+                <span className="text-slate-400">Intranet</span>
+                <ChevronRight size={14} className="text-slate-300" />
+                <span className="font-medium text-slate-800">{active?.label || 'JIMUR CONECT'}</span>
+              </div>
+              <div className="text-sm font-semibold text-slate-900 sm:hidden">{active?.label || 'JIMUR CONECT'}</div>
             </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-400 md:flex">
-              <Search size={15} /><span>Pesquisa rápida</span>
+            <div className="flex items-center gap-3">
+              <div className="hidden text-right md:block">
+                <div className="text-sm font-medium text-slate-800">{user?.fullName}</div>
+                <div className="text-[11px] text-slate-500">{user?.roles.map((r) => r.name).join(', ')}</div>
+              </div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[var(--primary)] to-emerald-600 text-[11px] font-bold text-white shadow-sm">{initials}</div>
             </div>
-            <div className="hidden text-right sm:block">
-              <div className="text-sm font-medium text-slate-900">{user?.fullName}</div>
-              <div className="text-xs text-slate-500">{user?.roles.map((r) => r.name).join(', ')}</div>
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1f5c4d] text-xs font-semibold text-white">{initials}</div>
           </div>
         </header>
         <main className="p-4 sm:p-6 lg:p-8">
-          <Outlet />
+          <div className="mx-auto max-w-[1600px]">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>
