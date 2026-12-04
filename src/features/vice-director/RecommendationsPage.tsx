@@ -1,8 +1,7 @@
-import { Megaphone, Send, ClipboardCheck, Clock3, Info } from 'lucide-react';
+import { Megaphone, Send, ClipboardCheck, Info } from 'lucide-react';
 import { ModuleHeader } from '../../components/ui/ModuleHeader';
 import { Panel } from '../../components/ui/Panel';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { Badge } from '../../components/ui/Badge';
 
 export function RecommendationsPage() {
   return (

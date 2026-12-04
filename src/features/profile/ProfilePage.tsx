@@ -35,14 +35,13 @@ const PERMISSION_LABELS: Record<string, string> = {
 export function ProfilePage() {
   const { user, logout } = useAuth();
   const [me, setMe] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let live = true;
     api.get('/auth/me')
       .then(({ data }) => { if (live) setMe(data); })
       .catch(() => undefined)
-      .finally(() => { if (live) setLoading(false); });
+      .finally(() => undefined);
     return () => { live = false; };
   }, []);
 

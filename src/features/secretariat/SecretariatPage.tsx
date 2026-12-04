@@ -1,4 +1,4 @@
-﻿import { FormEvent, useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell } from 'recharts';
 import { api } from '../../lib/api';
 import { Card } from '../../components/ui/Card';

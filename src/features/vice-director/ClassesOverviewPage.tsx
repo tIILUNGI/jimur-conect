@@ -7,7 +7,6 @@ import { StatCard } from '../../components/ui/StatCard';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Input } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
-import { percent } from '../../lib/format';
 
 export function ClassesOverviewPage() {
   const [classes, setClasses] = useState<any[]>([]);

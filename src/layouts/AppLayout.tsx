@@ -5,8 +5,8 @@ import {
   ClipboardList, FileText, Megaphone, Gavel, Wallet, PieChart, Package,
   BarChart3, FileBarChart, FolderOpen, History, Lock, Settings, UserCircle,
   LogOut, Menu, X, Search, ChevronRight, Command, type LucideIcon,
-  GraduationCap, ListChecks, Repeat2, Landmark, Receipt, CircleDollarSign,
-  HandCoins, ArrowLeftRight, FileCheck2, TrendingUp, TrendingDown,
+  GraduationCap, Repeat2, Receipt,
+  HandCoins, ArrowLeftRight,
 } from 'lucide-react';
 import { useAuth } from '../features/authentication/AuthContext';
 import { api } from '../lib/api';

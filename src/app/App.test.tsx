@@ -11,9 +11,9 @@ vi.mock('../lib/api', () => ({
 }));
 
 describe('App', () => {
-  it('renderiza a página de login quando não autenticado', async () => {
+  it('renderiza a landing page pública', async () => {
     render(<App />);
-    expect(await screen.findByRole('heading', { name: 'JIMUR CONECT' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Convertidos e santificados/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Área reservada/i })).toBeInTheDocument();
   });
 });

@@ -2,15 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Wallet, TrendingUp, TrendingDown, Scale, Receipt, AlertTriangle, Clock3,
-  FileCheck2, PiggyBank, ArrowRight, CircleDollarSign, Landmark, FileText,
+  FileCheck2, PiggyBank, CircleDollarSign, Landmark, FileText,
 } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, BarChart, Bar, Cell } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { api } from '../../lib/api';
 import { useAuth } from '../authentication/AuthContext';
 import { StatCard } from '../../components/ui/StatCard';
 import { Panel } from '../../components/ui/Panel';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { Badge } from '../../components/ui/Badge';
 import { kz, formatDate, percent } from '../../lib/format';
 
 export function TreasurerDashboardPage() {

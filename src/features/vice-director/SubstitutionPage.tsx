@@ -1,8 +1,7 @@
-import { Repeat2, ShieldAlert, FileText, Clock3, CheckCircle2 } from 'lucide-react';
+import { Repeat2, ShieldAlert, Clock3, CheckCircle2 } from 'lucide-react';
 import { ModuleHeader } from '../../components/ui/ModuleHeader';
 import { Panel } from '../../components/ui/Panel';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { Badge } from '../../components/ui/Badge';
 import { useAuth } from '../authentication/AuthContext';
 
 export function SubstitutionPage() {

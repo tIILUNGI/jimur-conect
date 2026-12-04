@@ -13,16 +13,14 @@ export function AccountabilityPage({ period: fixedPeriod }: { period?: Period })
   const [searchParams, setSearchParams] = useSearchParams();
   const param = searchParams.get('periodo') as Period | null;
   const period: Period = fixedPeriod || (param === 'trimestral' || param === 'semestral' ? param : 'anual');
-  const [summary, setSummary] = useState<any>(null);
   const [transactions, setTransactions] = useState<any[]>([]);
   const [budgets, setBudgets] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let live = true;
-    Promise.allSettled([api.get('/finance/summary'), api.get('/finance/transactions'), api.get('/finance/budgets')]).then(([s, t, b]) => {
+    Promise.allSettled([api.get('/finance/summary'), api.get('/finance/transactions'), api.get('/finance/budgets')]).then(([, t, b]) => {
       if (!live) return;
-      if (s.status === 'fulfilled') setSummary(s.value.data);
       if (t.status === 'fulfilled') setTransactions(Array.isArray(t.value.data) ? t.value.data : []);
       if (b.status === 'fulfilled') setBudgets(Array.isArray(b.value.data) ? b.value.data : []);
       setLoading(false);
@@ -30,7 +28,7 @@ export function AccountabilityPage({ period: fixedPeriod }: { period?: Period })
     return () => { live = false; };
   }, []);
 
-  const now = new Date();
+  const now = useMemo(() => new Date(), []);
   const year = now.getFullYear();
   const range = useMemo(() => {
     if (period === 'anual') return { start: new Date(year, 0, 1), end: new Date(year, 11, 31, 23, 59, 59), label: `Ano ${year}` };

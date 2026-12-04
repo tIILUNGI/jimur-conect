@@ -1,9 +1,8 @@
-import { FileCheck2, ShieldCheck, AlertTriangle, ArrowRight } from 'lucide-react';
+import { FileCheck2, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { ModuleHeader } from '../../components/ui/ModuleHeader';
 import { Panel } from '../../components/ui/Panel';
 import { StatCard } from '../../components/ui/StatCard';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { Badge } from '../../components/ui/Badge';
 
 export function PaymentRequestsPage() {
   return (

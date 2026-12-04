@@ -20,7 +20,6 @@ export function SecurityPage() {
   const [accounts, setAccounts] = useState<any[]>([]);
   const [logs, setLogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -65,8 +64,6 @@ export function SecurityPage() {
         meta={<><span className="inline-flex items-center gap-1.5"><Fingerprint size={12} /> Sessão autenticada</span><span className="inline-flex items-center gap-1.5"><Clock3 size={12} /> Último acesso {me?.lastLoginAt ? formatDateTime(me.lastLoginAt) : 'não registado'}</span></>}
         actions={<Link to="/alterar-palavra-passe" className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--primary-dark)]"><KeyRound size={15} /> Alterar palavra-passe</Link>}
       />
-
-      {error && <div className="rounded-xl border border-red-200/80 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
       <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Estado da conta" value={me?.status === 'ACTIVE' ? 'Activa' : me?.status || '—'} hint={me?.email || user?.email} icon={CheckCircle2} tone="emerald" loading={loading} />

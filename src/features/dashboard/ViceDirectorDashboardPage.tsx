@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Network, ClipboardList, CheckCircle2, XCircle, Clock3, AlertTriangle, CalendarDays,
-  FileText, MessageSquare, ArrowRight, Building2, Target, Activity,
+  Network, ClipboardList, CheckCircle2, AlertTriangle, CalendarDays,
+  FileText, MessageSquare, Building2, Activity,
 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell } from 'recharts';
 import { api } from '../../lib/api';

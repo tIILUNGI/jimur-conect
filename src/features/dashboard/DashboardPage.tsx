@@ -76,6 +76,11 @@ export function DashboardPage() {
   if (roleCodes.includes('VICE_DIRECTOR')) return <ViceDirectorDashboardPage />;
   if (roleCodes.includes('SECRETARIO_EXECUTIVO')) return <SecretaryDashboardPage />;
   if (roleCodes.includes('TESOUREIRO')) return <TreasurerDashboardPage />;
+  return <DirectorDashboardPage />;
+}
+
+function DirectorDashboardPage() {
+  const { user } = useAuth();
   const [period, setPeriod] = useState<Period>('year');
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>({
@@ -118,10 +123,9 @@ export function DashboardPage() {
     return () => { live = false; };
   }, []);
 
-  const now = new Date();
+  const now = useMemo(() => new Date(), []);
   const periodStart = startOfPeriod(period);
   const currency = (value: number) => new Intl.NumberFormat('pt-AO', { style: 'currency', currency: 'AOA', maximumFractionDigits: 0 }).format(value || 0);
-  const dateLabel = (value?: string | null) => value ? new Date(value).toLocaleDateString('pt-AO', { day: '2-digit', month: 'short' }) : '—';
 
   const members: any[] = Array.isArray(data.members) ? data.members : [];
   const activities: any[] = Array.isArray(data.activities) ? data.activities : [];
@@ -180,7 +184,7 @@ export function DashboardPage() {
       if (item.type === 'EXPENSE') bucket.despesas += Number(item.amount || 0);
     });
     return months;
-  }, [transactions]);
+  }, [now, transactions]);
 
   const committeeStats = committees
     .map((committee: any) => {
