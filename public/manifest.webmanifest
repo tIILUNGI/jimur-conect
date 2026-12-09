@@ -2,7 +2,7 @@
   "name": "JIMUR CONECT",
   "short_name": "JIMUR CONECT",
   "description": "Plataforma institucional da JIMUR para organização, secretariado e acompanhamento.",
-  "start_url": "/",
+  "start_url": "/login",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
