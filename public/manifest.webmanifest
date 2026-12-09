@@ -1,0 +1,26 @@
+﻿{
+  "name": "JIMUR CONECT",
+  "short_name": "JIMUR CONECT",
+  "description": "Plataforma institucional da JIMUR para organização, secretariado e acompanhamento.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#b91c1c",
+  "orientation": "portrait-primary",
+  "lang": "pt-AO",
+  "icons": [
+    {
+      "src": "/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
