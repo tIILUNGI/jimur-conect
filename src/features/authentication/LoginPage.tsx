@@ -1,7 +1,51 @@
-﻿import { FormEvent, useState } from 'react';
+﻿import { FormEvent, useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Lock, Mail, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, ArrowRight, ShieldCheck, Download, Share } from 'lucide-react';
 import { useAuth } from './AuthContext';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
+
+function usePwaInstall() {
+  const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installed, setInstalled] = useState(false);
+  const [ios, setIos] = useState(false);
+
+  useEffect(() => {
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
+    setInstalled(standalone);
+    const ua = window.navigator.userAgent.toLowerCase();
+    const isIos = /iphone|ipad|ipod/.test(ua);
+    setIos(isIos);
+
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setPromptEvent(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setInstalled(true);
+      setPromptEvent(null);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  async function install() {
+    if (!promptEvent) return;
+    await promptEvent.prompt();
+    const choice = await promptEvent.userChoice;
+    if (choice.outcome === 'accepted') setInstalled(true);
+    setPromptEvent(null);
+  }
+
+  return { canInstall: !!promptEvent && !installed, ios: ios && !installed, installed, install };
+}
 
 export function LoginPage() {
   const { user, login } = useAuth();
@@ -13,6 +57,8 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showIosTip, setShowIosTip] = useState(false);
+  const pwa = usePwaInstall();
 
   if (user) return <Navigate to={from} replace />;
 
@@ -47,7 +93,7 @@ export function LoginPage() {
             Gestão interna da Juventude Metodista Unida de Redentor.
           </p>
         </div>
-        <p className="text-sm text-white/40">© {new Date().getFullYear()} JIMUR — Juventude Metodista Unida de Redentor</p>
+        <p className="text-sm text-white/40">© {new Date().getFullYear()} JIMUR - Juventude Metodista Unida de Redentor</p>
       </div>
 
       <div className="login-panel relative flex items-center justify-center px-4 py-12 sm:px-6 lg:bg-[#f6f8f7]">
@@ -61,7 +107,7 @@ export function LoginPage() {
           </div>
 
            <div className="relative z-10 rounded-3xl border border-white/10 bg-white/95 p-7 shadow-[0_20px_60px_rgba(0,0,0,0.15)] backdrop-blur-xl sm:p-9 lg:border-[var(--border)] lg:shadow-[var(--shadow-lg)]">
-             <img className="login-institutional-logo" src="/images/Logótipo JIMUR CONECT Institucional.png" alt="JIMUR CONECT — Sistema Integrado de Gestão" />
+             <img className="login-institutional-logo" src="/images/Logótipo JIMUR CONECT Institucional.png" alt="JIMUR CONECT - Sistema Integrado de Gestão" />
              <h2 className="text-2xl font-bold tracking-tight text-slate-900">Bem-vindo de volta</h2>
             <p className="mt-1.5 text-sm text-slate-500">Introduza as suas credenciais para aceder à plataforma.</p>
 
@@ -99,9 +145,32 @@ export function LoginPage() {
             <div className="mt-6 text-center">
               <a href="/recuperar-palavra-passe" className="text-sm font-medium text-[var(--primary)] hover:underline">Esqueci-me da palavra-passe</a>
             </div>
+
+            {(pwa.canInstall || pwa.ios) && (
+              <div className="mt-5 border-t border-slate-200 pt-5">
+                {pwa.canInstall && (
+                  <button type="button" onClick={pwa.install}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition-all hover:border-[#1a6b57]/30 hover:bg-emerald-50 hover:text-[#1a6b57]">
+                    <Download size={16} /> Instalar aplicação
+                  </button>
+                )}
+                {pwa.ios && !pwa.canInstall && (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                    <button type="button" onClick={() => setShowIosTip((v) => !v)} className="inline-flex w-full items-center justify-center gap-2 font-semibold text-slate-700">
+                      <Download size={16} /> Instalar aplicação
+                    </button>
+                    {showIosTip && (
+                      <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                        No iPhone/iPad: toca em <Share size={12} className="mx-0.5 inline" /> <span className="font-medium">Partilhar</span> e depois em <span className="font-medium">“Adicionar ao Ecrã Principal”</span>.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
-          <p className="mt-6 text-center text-xs text-slate-500 lg:text-slate-400">Sistema privado · Actividade sujeita a auditoria</p>
+          <p className="mt-6 text-center text-xs text-slate-500 lg:text-slate-400">Sistema privado • Actividade sujeita a auditoria</p>
         </div>
       </div>
     </div>
