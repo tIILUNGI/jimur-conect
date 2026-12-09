@@ -1,7 +1,10 @@
 import axios from 'axios';
 
+const envBase = import.meta.env.VITE_API_URL as string | undefined;
+const baseURL = import.meta.env.DEV ? (envBase || '/api/v1') : '/api/v1';
+
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api/v1',
+  baseURL,
   withCredentials: true,
 });
 
